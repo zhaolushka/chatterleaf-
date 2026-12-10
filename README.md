@@ -23,6 +23,17 @@ All of it is in `lib/logic/plant_talk.dart` — no internet, no paid AI, no keys
 
 Tracks: **Education** (the plant explains photosynthesis, water, temperature; activity log of students on duty; mood diary) and **Agro-intelligence** (crop profiles with preset thresholds and facts).
 
+## Project status
+
+| Week | What | Status |
+|---|---|---|
+| 1 | Idea, team, charter | done |
+| 2 | Design, Figma, diagram | done |
+| 3 | App skeleton and data: all screens, Firebase, test data, data layer | done |
+| 4 | Login, dashboard, control (M1–M3) | next |
+| 5 | Automation, alerts, history, settings, offline (M4–M8) | planned |
+| 6 | Extra feature, APK, demo video, final defense | planned |
+
 ## Run
 
 ```bash
@@ -40,17 +51,39 @@ Demo accounts (demo mode only):
 
 ### Firebase mode
 
-1. Create a Firebase project → enable **Email/Password** auth → create **Cloud Firestore** → paste `firestore.rules` into *Rules*.
-2. `dart pub global activate flutterfire_cli && flutterfire configure` (adds `google-services.json` / `GoogleService-Info.plist` — both are in `.gitignore`).
+1. Create a Firebase project → enable **Email/Password** in Authentication → create **Cloud Firestore** → paste `firestore.rules` into the *Rules* tab and press **Publish**.
+2. Connect the Android app to your project (adds `google-services.json` and `lib/firebase_options.dart`, both are in `.gitignore`):
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   dart pub global activate flutterfire_cli
+   flutterfire configure --project=<your-project-id> --platforms=android
+   ```
 3. Fill the database with test data and start the live simulator:
    ```bash
    cd simulator
-   cp .env.example .env        # set SEED_PASSWORD, put serviceAccountKey.json here (never commit it)
+   cp .env.example .env        # Windows: copy .env.example .env
+   # open .env and set SEED_PASSWORD (6+ characters)
+   # put serviceAccountKey.json into this folder (ignored by git, never commit it)
    npm install
    npm run seed                # 2 accounts, 5 beds, 7 days of history with out-of-range values
    npm start                   # new readings every 30 s, executes device commands
    ```
-4. `flutter run --dart-define=USE_FIREBASE=true`
+   Keep `npm start` running while you use the app: without fresh data for 2 minutes, the plants fall asleep.
+4. Run the app (a release build is much faster than a debug build on an emulator):
+   ```bash
+   flutter run --release --dart-define=USE_FIREBASE=true
+   flutter build apk --dart-define=USE_FIREBASE=true   # APK: build/app/outputs/flutter-apk/
+   ```
+
+Sign in with `aigul@tamyr.app` or `school5@tamyr.app` and the password from your `simulator/.env`.
+
+### Security
+
+- `serviceAccountKey.json`, `.env`, `google-services.json` and `firebase_options.dart` are in `.gitignore` and must never be committed. The Admin SDK key gives full access to the database and ignores the security rules.
+- If a key was ever shared or committed, delete it in Google Cloud (IAM & Admin → Service accounts → Keys) and create a new one. Deleting the file from the repository is not enough: it stays in the Git history.
+- Run `git status` before every commit.
+- `firestore.rules`: a user can read and change only the beds where `ownerId` equals their own uid.
 
 ## Defense steps M1–M8 (demo mode)
 
@@ -101,10 +134,14 @@ firestore.rules             owner-only access
 
 ## Team
 
-| Member | Role |
-|---|---|
-| Zhaolu | design, Flutter, Firebase, presentation |
-| _add teammates_ | |
+| Member | Role | Parts |
+|---|---|---|
+| Inabat | Team lead, data and automation | Firebase, security rules, test data, simulator, M1, M4, M5, M8 |
+| Saida | Design and UI | Theme and colors, dashboard (M2) |
+| Aisha | Design and UI | Device control (M3), matching the Figma mockups |
+| Symbat | History and talking plant | History charts (M6), settings (M7), plant chat |
+
+Every member makes commits from their own GitHub account in their own part of the project.
 
 ## Website (GitHub Pages)
 

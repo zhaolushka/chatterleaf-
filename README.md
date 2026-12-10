@@ -149,3 +149,7 @@ Every push to `main` or `tamyr` builds the web version (demo mode) and publishes
 **https://zhaolushka.github.io/chatterleaf-/**
 
 One-time setup: repository **Settings → Pages → Source: GitHub Actions**. The first build takes ~3–5 minutes (tab *Actions*).
+
+## Design
+
+The Tamyr application uses warm and light colors with bright green accents to create a natural and friendly atmosphere. The design includes rounded cards, a clean layout, and the Nunito font. Each plant has its own pastel color to make the interface attractive and easy to use.

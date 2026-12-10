@@ -50,3 +50,8 @@ lib/firebase_options.dart
 *.p12
 firebase_options.dart
 .firebaserc
+
+!.env.example
+simulator/node_modules/
+**/serviceAccountKey*.json
+**/*-firebase-adminsdk-*.json

@@ -153,3 +153,16 @@ One-time setup: repository **Settings → Pages → Source: GitHub Actions**. Th
 ## Design
 
 The Tamyr application uses warm and light colors with bright green accents to create a natural and friendly atmosphere. The design includes rounded cards, a clean layout, and the Nunito font. Each plant has its own pastel color to make the interface attractive and easy to use.
+
+
+## Talking Plant
+
+The Talking Plant feature allows users to communicate with their plants. The plant Tomi answers questions using sensor data.
+
+Example:
+
+User: How are you?
+
+Tomi: It's 24 °C here — just right! But my soil is dry: 24%.
+
+If the plant needs water, a Water button appears.

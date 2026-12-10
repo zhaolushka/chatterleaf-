@@ -154,6 +154,9 @@ One-time setup: repository **Settings → Pages → Source: GitHub Actions**. Th
 
 The Tamyr application uses warm and light colors with bright green accents to create a natural and friendly atmosphere. The design includes rounded cards, a clean layout, and the Nunito font. Each plant has its own pastel color to make the interface attractive and easy to use.
 
+## Devices
+
+The control screen has four devices: watering, window ventilation, lighting, and a heater. Each device has its own switch. When a device is turned on, the plant reacts to the change.
 
 ## Talking Plant
 

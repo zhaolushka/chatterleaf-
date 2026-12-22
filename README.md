@@ -34,6 +34,10 @@ Tracks: **Education** (the plant explains photosynthesis, water, temperature; ac
 | 5 | Automation, alerts, history, settings, offline (M4–M8) | planned |
 | 6 | Extra feature, APK, demo video, final defense | planned |
 
+## Documents by week
+
+Everything for the weekly defenses is in [`docs/`](docs/README.md): charter, design, data, M1–M8 defense steps, final checklist.
+
 ## Run
 
 ```bash

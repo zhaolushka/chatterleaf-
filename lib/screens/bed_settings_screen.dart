@@ -128,6 +128,41 @@ class _BedSettingsScreenState extends State<BedSettingsScreen> {
     }
   }
 
+  Widget _box(String key) => SizedBox(
+        width: 74,
+        child: TextField(
+          controller: _c[key],
+          textAlign: TextAlign.center,
+          keyboardType: key.startsWith('light')
+              ? TextInputType.datetime
+              : const TextInputType.numberWithOptions(decimal: true, signed: true),
+          style: nunito(16, FontWeight.w700),
+          decoration: const InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 10)),
+        ),
+      );
+
+  Widget _thresholdRow(String label, String minKey, String? maxKey) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(children: [
+          Expanded(child: Text(label, style: nunito(14, FontWeight.w600))),
+          _box(minKey),
+          const SizedBox(width: 8),
+          maxKey == null
+              ? SizedBox(width: 74, child: Text('—', textAlign: TextAlign.center, style: nunito(16, FontWeight.w600, color: AppColors.muted)))
+              : _box(maxKey),
+        ]),
+      );
+
+  Widget _scheduleRow(IconData icon, String label, String key) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(children: [
+          Icon(icon, size: 20, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Expanded(child: Text(label, style: nunito(14, FontWeight.w600))),
+          _box(key),
+        ]),
+      );
+
   @override
   Widget build(BuildContext context) {
     final g = _g;
@@ -142,7 +177,7 @@ class _BedSettingsScreenState extends State<BedSettingsScreen> {
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
                     children: [
-                      Text('Crop profile', style: nunito(15, FontWeight.w900)),
+                      Text('Crop profile', style: nunito(16, FontWeight.w800)),
                       const SizedBox(height: 8),
                       Row(children: [
                         for (final p in cropProfiles.values) ...[
@@ -153,9 +188,9 @@ class _BedSettingsScreenState extends State<BedSettingsScreen> {
                                 duration: const Duration(milliseconds: 180),
                                 padding: const EdgeInsets.symmetric(vertical: 8),
                                 decoration: BoxDecoration(
-                                  color: AppColors.pastel(p.key),
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(color: _profile == p.key ? AppColors.black : Colors.transparent, width: 3),
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(color: _profile == p.key ? AppColors.primary : AppColors.border, width: _profile == p.key ? 2.5 : 1),
                                 ),
                                 child: Column(children: [
                                   PlantAvatar(cropKey: p.key, mood: Mood.happy, size: 46, shadow: false),
@@ -169,30 +204,36 @@ class _BedSettingsScreenState extends State<BedSettingsScreen> {
                         ],
                       ]),
                       const SizedBox(height: 14),
+                      // Figma "Thresholds for Automatic Mode": Parameter | Min | Max.
                       SoftCard(
-                        child: GridView.count(
-                          crossAxisCount: 2,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          mainAxisSpacing: 10,
-                          crossAxisSpacing: 10,
-                          childAspectRatio: 2.0,
-                          children: [
-                            for (final f in _fields)
-                              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(f.$2, style: nunito(12, FontWeight.w800, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
-                                const SizedBox(height: 4),
-                                TextField(
-                                  controller: _c[f.$1],
-                                  keyboardType: f.$1.startsWith('light')
-                                      ? TextInputType.datetime
-                                      : const TextInputType.numberWithOptions(decimal: true, signed: true),
-                                  style: nunito(17, FontWeight.w900),
-                                  decoration: const InputDecoration(isDense: true),
-                                ),
-                              ]),
-                          ],
-                        ),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Thresholds for Automatic Mode', style: nunito(16, FontWeight.w800)),
+                          const SizedBox(height: 2),
+                          Text('New thresholds are applied after saving.', style: nunito(12, FontWeight.w500, color: AppColors.muted)),
+                          const SizedBox(height: 12),
+                          Row(children: [
+                            Expanded(child: Text('Parameter', style: nunito(12, FontWeight.w700, color: AppColors.muted))),
+                            SizedBox(width: 74, child: Text('Min', textAlign: TextAlign.center, style: nunito(12, FontWeight.w700, color: AppColors.muted))),
+                            const SizedBox(width: 8),
+                            SizedBox(width: 74, child: Text('Max', textAlign: TextAlign.center, style: nunito(12, FontWeight.w700, color: AppColors.muted))),
+                          ]),
+                          const SizedBox(height: 6),
+                          _thresholdRow('Temperature, °C', 'tempMin', 'tempMax'),
+                          _thresholdRow('Air Humidity, %', 'humidityMin', 'humidityMax'),
+                          _thresholdRow('Soil Moisture, %', 'soilMin', null),
+                          const SizedBox(height: 4),
+                          Text('Min ≤ Max · Humidity from 0 to 100 %', style: nunito(11, FontWeight.w500, color: AppColors.muted)),
+                        ]),
+                      ),
+                      const SizedBox(height: 14),
+                      SoftCard(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Irrigation and Light Schedule', style: nunito(16, FontWeight.w800)),
+                          const SizedBox(height: 12),
+                          _scheduleRow(Icons.water_drop_outlined, 'Watering time, min', 'irrigationMinutes'),
+                          _scheduleRow(Icons.wb_sunny_outlined, 'Lights on (HH:MM)', 'lightOnAt'),
+                          _scheduleRow(Icons.nightlight_outlined, 'Lights off (HH:MM)', 'lightOffAt'),
+                        ]),
                       ),
                       const SizedBox(height: 14),
                       Row(children: [

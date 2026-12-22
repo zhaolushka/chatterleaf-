@@ -61,10 +61,33 @@ class _PlantAvatarState extends State<PlantAvatar> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    final paint = CustomPaint(
-      size: Size.square(widget.size),
-      painter: _StickerPainter(widget.cropKey, widget.mood, widget.shadow),
+    // Figma design: a real plant photo instead of the drawn sticker.
+    // Asleep (no data) the photo turns grey and pale.
+    Widget photo = Image.asset(
+      plantPhotoAsset(widget.cropKey),
+      width: widget.size,
+      height: widget.size,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      errorBuilder: (_, __, ___) => CustomPaint(
+        size: Size.square(widget.size),
+        painter: _StickerPainter(widget.cropKey, widget.mood, widget.shadow),
+      ),
     );
+    if (widget.mood == Mood.sleepy) {
+      photo = Opacity(
+        opacity: 0.7,
+        child: ColorFiltered(
+          colorFilter: const ColorFilter.matrix(<double>[
+            0.33, 0.33, 0.33, 0, 0, //
+            0.33, 0.33, 0.33, 0, 0, //
+            0.33, 0.33, 0.33, 0, 0, //
+            0, 0, 0, 1, 0,
+          ]),
+          child: photo,
+        ),
+      );
+    }
     return Semantics(
       label: 'Plant, ${moodLabel(widget.mood)}',
       child: widget.animate
@@ -73,16 +96,24 @@ class _PlantAvatarState extends State<PlantAvatar> with SingleTickerProviderStat
               builder: (context, child) {
                 final t = Curves.easeInOut.transform(_c.value);
                 final u = widget.size / 120;
-                final dy = widget.mood == Mood.happy ? -4 * t * u : 0.0;
-                final dx = widget.mood == Mood.cold ? math.sin(_c.value * math.pi * 12) * 1.2 * u : 0.0;
-                return Transform.translate(offset: Offset(dx, dy), child: child);
+                // A gentle sway, as if the leaves move in the air.
+                final angle = widget.mood == Mood.cold ? math.sin(_c.value * math.pi * 12) * 0.01 : (t - 0.5) * 0.03;
+                return Transform.rotate(angle: angle, alignment: Alignment.bottomCenter, child: Transform.translate(offset: Offset(0, -1.5 * t * u), child: child));
               },
-              child: paint,
+              child: photo,
             )
-          : paint,
+          : photo,
     );
   }
 }
+
+/// Photo of the plant from the Figma mockups, by crop.
+String plantPhotoAsset(String cropKey) => switch (cropKey) {
+      'tomato' => 'assets/plants/anthurium.png',
+      'cucumber' => 'assets/plants/monstera.png',
+      'strawberry' => 'assets/plants/ficus.png',
+      _ => 'assets/plants/monstera.png',
+    };
 
 /// Character on a soft glowing disc with a ground shadow (as in the mockups).
 class GlowAvatar extends StatelessWidget {
@@ -94,32 +125,22 @@ class GlowAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final disc = size * 1.18;
+    // Figma: the photo stands on the background with a soft shadow under the pot.
     return SizedBox(
-      width: disc,
-      height: disc,
+      width: size,
+      height: size,
       child: Stack(
-        alignment: Alignment.center,
+        alignment: Alignment.bottomCenter,
         children: [
-          Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                center: const Alignment(0, -0.1),
-                colors: [Colors.white, AppColors.glow(cropKey), AppColors.glow(cropKey).withValues(alpha: 0)],
-                stops: const [0, 0.62, 0.72],
-              ),
-            ),
-          ),
           Positioned(
-            bottom: disc * 0.05,
+            bottom: 0,
             child: Container(
-              width: disc * 0.56,
-              height: disc * 0.07,
-              decoration: BoxDecoration(color: const Color(0x1A211D26), borderRadius: BorderRadius.circular(disc)),
+              width: size * 0.45,
+              height: size * 0.06,
+              decoration: BoxDecoration(color: const Color(0x221E2A1E), borderRadius: BorderRadius.circular(size)),
             ),
           ),
-          PlantAvatar(cropKey: cropKey, mood: mood, size: size, animate: animate, shadow: false),
+          PlantAvatar(cropKey: cropKey, mood: mood, size: size * 0.98, animate: animate, shadow: false),
         ],
       ),
     );

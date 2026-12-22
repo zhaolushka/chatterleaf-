@@ -45,7 +45,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
           children: [
-            Text('Settings', style: nunito(34, FontWeight.w900, spacing: -0.8)),
+            Text('Settings', style: nunito(28, FontWeight.w800, spacing: -0.5)),
             const SizedBox(height: 14),
             SoftCard(
               child: Row(children: [
@@ -65,10 +65,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 10),
             for (final g in beds) ...[
               Material(
-                color: AppColors.pastel(g.cropKey),
-                borderRadius: BorderRadius.circular(26),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                elevation: 2,
+                shadowColor: const Color(0x331E2A1E),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(26),
+                  borderRadius: BorderRadius.circular(20),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BedSettingsScreen(greenhouseId: g.id))),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(10, 10, 16, 10),
@@ -76,7 +78,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Container(
                         width: 52,
                         height: 52,
-                        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(color: AppColors.field, shape: BoxShape.circle),
                         alignment: Alignment.center,
                         child: PlantAvatar(cropKey: g.cropKey, mood: Mood.happy, size: 44, shadow: false),
                       ),

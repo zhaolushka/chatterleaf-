@@ -163,7 +163,7 @@ The interface follows the GreenHouse Figma mockups: a mint background, white rou
 - **Plant:** the character, its name and mood, four sensor tiles (air temperature, soil humidity, air humidity, light), **Manual / Auto**, the main green action and **Chat** / **History** buttons.
 - **Bottom bar:** Home, Chats, Notifications, Settings.
 
-Each plant still has its own pastel glow behind its face.
+Plants are shown as photos from the Figma mockups (`assets/plants/`); a plant that has no fresh data turns grey. Also styled after Figma: devices with the Smart Control Center and the offline view, notifications, history with parameter tabs and an observation card, threshold settings and the plant chat.
 
 ## Devices
 

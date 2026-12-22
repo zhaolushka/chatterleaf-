@@ -43,24 +43,23 @@ class _AlertsScreenState extends State<AlertsScreen> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
           children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text('Notifications', style: nunito(28, FontWeight.w800, spacing: -0.5)),
+            const SizedBox(height: 4),
+            Row(children: [
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(unread == 0 ? 'All read' : '$unread new', style: nunito(15, FontWeight.w700, color: AppColors.muted)),
-                  Text('Alerts', style: nunito(34, FontWeight.w900, spacing: -0.8)),
-                ]),
+                child: Text(unread == 0 ? 'No new notifications' : (unread == 1 ? '1 new notification' : '$unread new notifications'),
+                    style: nunito(14, FontWeight.w600, color: AppColors.muted)),
               ),
               if (unread > 0)
                 TextButton(
                   onPressed: () => greenhouseRepository.markAllAlertsRead(widget.uid),
-                  style: TextButton.styleFrom(backgroundColor: Colors.white, shape: const StadiumBorder()),
-                  child: Text('Mark all read', style: nunito(13, FontWeight.w800)),
+                  child: Text('Mark all as read', style: nunito(13, FontWeight.w700, color: AppColors.primary)),
                 ),
             ]),
             const SizedBox(height: 12),
             if (all.isEmpty) const ErrorMessage('No alerts — everyone is fine.'),
-            if (today.isNotEmpty) ...[_label('TODAY'), for (final a in today) _row(a)],
-            if (earlier.isNotEmpty) ...[_label('EARLIER'), for (final a in earlier) _row(a)],
+            if (today.isNotEmpty) ...[_label('Today'), for (final a in today) _row(a)],
+            if (earlier.isNotEmpty) ...[_label('Earlier'), for (final a in earlier) _row(a)],
           ],
         );
       },
@@ -69,42 +68,56 @@ class _AlertsScreenState extends State<AlertsScreen> {
 
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 10, 0, 8),
-        child: Text(t, style: nunito(13, FontWeight.w900, color: AppColors.muted, spacing: 0.5)),
+        child: Text(t, style: nunito(16, FontWeight.w800)),
       );
 
   Widget _row(AlertItem a) {
     final fresh = !a.read;
+    final mood = _moodFor(a);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: fresh ? AppColors.pastel(a.cropKey) : Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        elevation: fresh ? 2 : 0,
+        shadowColor: const Color(0x331E2A1E),
         child: InkWell(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(20),
           onTap: () => _open(a),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 10, 16, 10),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: fresh ? AppColors.border : const Color(0xFFE8EDE6)),
+            ),
             child: Row(children: [
               Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(color: fresh ? Colors.white : AppColors.pastel(a.cropKey), shape: BoxShape.circle),
-                alignment: Alignment.center,
-                child: PlantAvatar(cropKey: a.cropKey, mood: _moodFor(a), size: 48, shadow: false),
+                width: 56,
+                height: 56,
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(color: AppColors.field, shape: BoxShape.circle),
+                child: PlantAvatar(cropKey: a.cropKey, mood: mood, size: 48, shadow: false),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Text(a.plantName, style: nunito(16, FontWeight.w900)),
+                    Expanded(child: Text(a.plantName, style: nunito(15, FontWeight.w800), overflow: TextOverflow.ellipsis)),
+                    Text(timeAgo(a.ts), style: nunito(12, FontWeight.w600, color: AppColors.muted)),
                     if (fresh) ...[
                       const SizedBox(width: 6),
-                      Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle)),
+                      Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
                     ],
-                    const Spacer(),
-                    Text(timeAgo(a.ts), style: nunito(12, FontWeight.w800, color: AppColors.muted)),
                   ]),
-                  Text(a.message, style: nunito(14, fresh ? FontWeight.w800 : FontWeight.w600, color: fresh ? AppColors.ink : AppColors.muted, height: 1.3)),
+                  const SizedBox(height: 2),
+                  Row(children: [
+                    Icon(_iconFor(a), size: 16, color: AppColors.forMood(mood)),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(a.message,
+                          style: nunito(13, fresh ? FontWeight.w700 : FontWeight.w500, color: fresh ? AppColors.ink : AppColors.muted, height: 1.3)),
+                    ),
+                  ]),
                 ]),
               ),
             ]),
@@ -113,4 +126,11 @@ class _AlertsScreenState extends State<AlertsScreen> {
       ),
     );
   }
+
+  IconData _iconFor(AlertItem a) => switch (a.param) {
+        'soilMoisture' => Icons.water_drop_outlined,
+        'airHumidity' => Icons.waves_rounded,
+        'light' => Icons.wb_sunny_outlined,
+        _ => Icons.thermostat_rounded,
+      };
 }

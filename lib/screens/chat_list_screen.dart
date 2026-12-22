@@ -33,17 +33,19 @@ class _ChatListScreenState extends State<ChatListScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
             children: [
-              Text('Talk to a plant', style: nunito(34, FontWeight.w900, spacing: -0.8)),
+              Text('Chats', style: nunito(28, FontWeight.w800, spacing: -0.5)),
               const SizedBox(height: 4),
               Text('Ask how they feel, if they are thirsty and why they need light.',
                   style: nunito(14, FontWeight.w700, color: AppColors.muted)),
               const SizedBox(height: 16),
               for (final g in snap.data!) ...[
                 Material(
-                  color: AppColors.pastel(g.cropKey),
-                  borderRadius: BorderRadius.circular(28),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  elevation: 2,
+                  shadowColor: const Color(0x331E2A1E),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(20),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChatScreen(greenhouseId: g.id))),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
@@ -51,20 +53,21 @@ class _ChatListScreenState extends State<ChatListScreen> {
                         Container(
                           width: 64,
                           height: 64,
-                          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                          padding: const EdgeInsets.all(5),
+                          decoration: const BoxDecoration(color: AppColors.field, shape: BoxShape.circle),
                           alignment: Alignment.center,
                           child: PlantAvatar(cropKey: g.cropKey, mood: moodOf(g, online: online), size: 54, shadow: false),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(g.plantName, style: nunito(17, FontWeight.w900)),
+                            Text(g.plantName, style: nunito(16, FontWeight.w800)),
                             Text(PlantTalk(greenhouse: g, online: online).statusLine(),
                                 maxLines: 2, overflow: TextOverflow.ellipsis, style: nunito(13, FontWeight.w700, color: AppColors.muted)),
                           ]),
                         ),
                         const SizedBox(width: 8),
-                        const CircleAvatar(radius: 19, backgroundColor: AppColors.black, child: Icon(Icons.chat_bubble_rounded, size: 18, color: AppColors.lime)),
+                        const Icon(Icons.chevron_right_rounded, color: AppColors.muted, size: 28),
                       ]),
                     ),
                   ),

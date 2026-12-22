@@ -62,7 +62,7 @@ class _HomeShellState extends State<HomeShell> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 104),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         duration: const Duration(seconds: 6),
         content: Text('${a.plantName}: ${a.message}'),
         action: SnackBarAction(
@@ -87,78 +87,69 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Stack(
-          children: [
-            Column(children: [
-              const OfflineBanner(),
-              Expanded(child: IndexedStack(index: _tab, children: pages)),
-            ]),
-            Positioned(
-              left: 20,
-              right: 20,
-              bottom: 22 + MediaQuery.paddingOf(context).bottom,
-              child: _FloatingNav(index: _tab, unread: _unread, onTap: (i) => setState(() => _tab = i)),
-            ),
-          ],
-        ),
+        child: Column(children: [
+          const OfflineBanner(),
+          Expanded(child: IndexedStack(index: _tab, children: pages)),
+        ]),
       ),
+      bottomNavigationBar: _BottomNav(index: _tab, unread: _unread, onTap: (i) => setState(() => _tab = i)),
     );
   }
 }
 
-class _FloatingNav extends StatelessWidget {
-  const _FloatingNav({required this.index, required this.unread, required this.onTap});
+/// White bottom bar with rounded top corners: icon over label, active item green (Figma).
+class _BottomNav extends StatelessWidget {
+  const _BottomNav({required this.index, required this.unread, required this.onTap});
   final int index;
   final int unread;
   final ValueChanged<int> onTap;
 
   static const _items = [
-    (Icons.grass_rounded, 'Beds'),
-    (Icons.chat_bubble_outline_rounded, 'Chat'),
-    (Icons.notifications_none_rounded, 'Alerts'),
+    (Icons.home_rounded, 'Home'),
+    (Icons.chat_bubble_outline_rounded, 'Chats'),
+    (Icons.notifications_none_rounded, 'Notifications'),
     (Icons.settings_outlined, 'Settings'),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 70,
-      padding: const EdgeInsets.symmetric(horizontal: 9),
-      decoration: BoxDecoration(
+      padding: EdgeInsets.only(top: 10, bottom: 10 + MediaQuery.paddingOf(context).bottom),
+      decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(35),
-        boxShadow: const [BoxShadow(color: Color(0x24211D26), blurRadius: 40, offset: Offset(0, 14))],
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: [BoxShadow(color: Color(0x141E2A1E), blurRadius: 20, offset: Offset(0, -4))],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           for (var i = 0; i < _items.length; i++)
-            Semantics(
-              button: true,
-              selected: i == index,
-              label: _items[i].$2,
-              child: GestureDetector(
-                onTap: () => onTap(i),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  height: 52,
-                  padding: EdgeInsets.symmetric(horizontal: i == index ? 16 : 14),
-                  decoration: BoxDecoration(
-                    color: i == index ? AppColors.black : Colors.transparent,
-                    borderRadius: BorderRadius.circular(26),
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: i == index,
+                label: _items[i].$2,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => onTap(i),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Badge(
+                        isLabelVisible: i == 2 && unread > 0 && i != index,
+                        backgroundColor: AppColors.red,
+                        smallSize: 9,
+                        child: Icon(_items[i].$1, color: i == index ? AppColors.black : AppColors.muted, size: 28),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _items[i].$2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: nunito(11, i == index ? FontWeight.w800 : FontWeight.w600,
+                            color: i == index ? AppColors.black : AppColors.muted),
+                      ),
+                    ]),
                   ),
-                  child: Row(children: [
-                    Badge(
-                      isLabelVisible: i == 2 && unread > 0 && i != index,
-                      backgroundColor: AppColors.red,
-                      smallSize: 9,
-                      child: Icon(_items[i].$1, color: i == index ? AppColors.lime : AppColors.muted, size: 24),
-                    ),
-                    if (i == index) ...[
-                      const SizedBox(width: 8),
-                      Text(_items[i].$2, style: nunito(15, FontWeight.w900, color: Colors.white)),
-                    ],
-                  ]),
                 ),
               ),
             ),

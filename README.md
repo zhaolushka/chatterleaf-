@@ -152,7 +152,14 @@ One-time setup: repository **Settings → Pages → Source: GitHub Actions**. Th
 
 ## Design
 
-The Tamyr application uses warm and light colors with bright green accents to create a natural and friendly atmosphere. The design includes rounded cards, a clean layout, and the Nunito font. Each plant has its own pastel color to make the interface attractive and easy to use.
+The interface follows the GreenHouse Figma mockups: a mint background, white rounded cards with soft shadows, leaf-green buttons and the Inter font.
+
+- **Login:** a green house logo, Email and Password fields, a red error line and a green **Log In** button.
+- **Home:** “Hello, name!”, a light-green “friends need help” bar and a 2-column grid of white plant cards with temperature and soil water.
+- **Plant:** the character, its name and mood, four sensor tiles (air temperature, soil humidity, air humidity, light), **Manual / Auto**, the main green action and **Chat** / **History** buttons.
+- **Bottom bar:** Home, Chats, Notifications, Settings.
+
+Each plant still has its own pastel glow behind its face.
 
 ## Devices
 

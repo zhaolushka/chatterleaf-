@@ -75,8 +75,7 @@ class _BedScreenState extends State<BedScreen> {
               final g = snap.data;
               return Column(children: [
                 ScreenHeader(
-                  title: g?.plantName ?? 'Bed',
-                  subtitle: g == null ? null : '${profileFor(g.cropKey).title} · ${g.name}',
+                  title: g == null ? 'Bed' : '${profileFor(g.cropKey).title} · ${g.name}',
                   right: RoundIconButton(
                     icon: Icons.tune_rounded,
                     tooltip: 'Bed settings',
@@ -106,84 +105,120 @@ class _BedScreenState extends State<BedScreen> {
     final r = g.current, s = g.settings;
     final problems = findProblems(r, s).map((p) => p.param).toSet();
     final (t, tu) = tempParts(r.airTemp, s.units);
-    final tempPct = ((r.airTemp - (s.tempMin - 10)) / ((s.tempMax + 10) - (s.tempMin - 10)) * 100);
+    final light = r.light >= 1000 ? '${(r.light / 1000).toStringAsFixed(1)}k lx' : '${r.light.round()} lx';
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       children: [
-        // Hero card: character on a soft gradient.
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(36),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppColors.pastel(g.cropKey), Color.lerp(AppColors.pastel(g.cropKey), Colors.white, 0.5)!],
+        // The plant on a soft glow, name and mood pill — like the Figma plant screen.
+        Center(child: GlowAvatar(cropKey: g.cropKey, mood: mood, size: 190, animate: true)),
+        const SizedBox(height: 6),
+        Center(child: Text(g.plantName, style: nunito(26, FontWeight.w800, spacing: -0.3))),
+        const SizedBox(height: 8),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: needsHelp(mood) ? AppColors.forMood(mood).withValues(alpha: 0.14) : AppColors.lime,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(needsHelp(mood) ? Icons.sentiment_dissatisfied_rounded : Icons.sentiment_satisfied_alt_rounded,
+                  size: 24, color: AppColors.forMood(mood)),
+              const SizedBox(width: 6),
+              Text(moodLabel(mood), style: nunito(18, FontWeight.w800, color: AppColors.forMood(mood))),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SpeechBubble(text: '“${talk.statusLine()}”'),
+        const SizedBox(height: 16),
+        Row(children: [
+          Expanded(
+            child: MetricTile(
+              icon: Icons.thermostat_rounded,
+              iconColor: AppColors.red,
+              label: 'Air Temperature',
+              value: '$t $tu',
+              alert: problems.contains('airTemp'),
             ),
           ),
-          child: Column(children: [
-            Row(children: [
-              StatusChip(
-                label: moodLabel(mood),
-                background: needsHelp(mood) ? AppColors.forMood(mood) : Colors.white,
-                foreground: needsHelp(mood) && mood != Mood.thirsty ? Colors.white : AppColors.ink,
-                dot: needsHelp(mood) ? null : AppColors.forMood(mood),
-              ),
-              const Spacer(),
-              GestureDetector(
-                onTap: () => greenhouseRepository.setMode(g.id, g.isAuto ? 'manual' : 'auto'),
-                child: StatusChip(
-                  label: g.isAuto ? 'Auto mode' : 'Manual mode',
-                  icon: g.isAuto ? Icons.smart_toy_outlined : Icons.pan_tool_alt_outlined,
-                  background: g.isAuto ? AppColors.lime : const Color(0xCCFFFFFF),
-                ),
-              ),
-            ]),
-            GlowAvatar(cropKey: g.cropKey, mood: mood, size: 160, animate: true),
-            Transform.translate(offset: const Offset(0, -6), child: SpeechBubble(text: '“${talk.statusLine()}”')),
-          ]),
-        ),
-        const SizedBox(height: 14),
-        SoftCard(
-          padding: const EdgeInsets.fromLTRB(8, 16, 8, 14),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              RingGauge(percent: tempPct, color: problems.contains('airTemp') ? AppColors.red : AppColors.green, value: t, unit: tu, label: 'Temp'),
-              RingGauge(percent: r.soilMoisture, color: problems.contains('soilMoisture') ? AppColors.yellow : AppColors.sky, value: '${r.soilMoisture.round()}', unit: '%', label: 'Soil'),
-              RingGauge(percent: r.airHumidity, color: const Color(0xFF8FC8FA), value: '${r.airHumidity.round()}', unit: '%', label: 'Air'),
-              RingGauge(
-                  percent: min(100.0, r.light / 200),
-                  color: AppColors.yellow,
-                  value: r.light >= 1000 ? (r.light / 1000).toStringAsFixed(0) : '${r.light.round()}',
-                  unit: r.light >= 1000 ? 'k lx' : 'lx',
-                  label: 'Light'),
-            ],
+          const SizedBox(width: 10),
+          Expanded(
+            child: MetricTile(
+              icon: Icons.water_drop_outlined,
+              iconColor: AppColors.sky,
+              label: 'Soil Humidity',
+              value: '${r.soilMoisture.round()}%',
+              alert: problems.contains('soilMoisture'),
+            ),
           ),
-        ),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+            child: MetricTile(
+              icon: Icons.waves_rounded,
+              iconColor: AppColors.sky,
+              label: 'Air Humidity',
+              value: '${r.airHumidity.round()}%',
+              alert: problems.contains('airHumidity'),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: MetricTile(
+              icon: Icons.wb_sunny_outlined,
+              iconColor: AppColors.yellow,
+              label: 'Light Level',
+              value: light,
+              alert: problems.contains('light'),
+            ),
+          ),
+        ]),
         const SizedBox(height: 8),
         Center(
           child: Text(
             isStale(r) ? 'Updated ${timeAgo(r.updatedAt)} — no new data' : 'Updated ${timeAgo(r.updatedAt)}',
-            style: nunito(12, FontWeight.w700, color: isStale(r) ? AppColors.red : AppColors.muted),
+            style: nunito(12, FontWeight.w600, color: isStale(r) ? AppColors.red : AppColors.muted),
           ),
         ),
         const SizedBox(height: 14),
+        PillSegment<String>(
+          options: const [('manual', 'Manual'), ('auto', 'Auto')],
+          selected: g.isAuto ? 'auto' : 'manual',
+          onChanged: (m) => greenhouseRepository.setMode(g.id, m),
+        ),
+        const SizedBox(height: 14),
+        actions.isNotEmpty
+            ? PillButton(
+                label: actions.first.label,
+                icon: Icons.grid_view_rounded,
+                loading: _sending,
+                onTap: () => _doAction(g, actions.first),
+              )
+            : PillButton(label: 'Devices', icon: Icons.toggle_on_outlined, onTap: () => _open(DevicesScreen(greenhouseId: g.id))),
+        const SizedBox(height: 12),
         Row(children: [
           Expanded(
-            child: actions.isNotEmpty
-                ? PillButton(label: actions.first.label, loading: _sending, onTap: () => _doAction(g, actions.first))
-                : PillButton(label: 'Devices', icon: Icons.toggle_on_outlined, onTap: () => _open(DevicesScreen(greenhouseId: g.id))),
+            child: SoftPillButton(
+              label: 'Chat',
+              icon: Icons.chat_bubble_outline_rounded,
+              onTap: () => _open(ChatScreen(greenhouseId: g.id)),
+            ),
           ),
           const SizedBox(width: 10),
-          RoundIconButton(icon: Icons.chat_bubble_outline_rounded, tooltip: 'Chat with ${g.plantName}', size: 62, onTap: () => _open(ChatScreen(greenhouseId: g.id))),
+          Expanded(
+            child: SoftPillButton(
+              label: 'History',
+              icon: Icons.history_rounded,
+              onTap: () => _open(HistoryScreen(greenhouseId: g.id)),
+            ),
+          ),
         ]),
-        const SizedBox(height: 16),
+        const SizedBox(height: 10),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           _Link(icon: Icons.toggle_on_outlined, label: 'Devices', onTap: () => _open(DevicesScreen(greenhouseId: g.id))),
-          _Link(icon: Icons.insights_rounded, label: 'Mood diary', onTap: () => _open(HistoryScreen(greenhouseId: g.id))),
           _Link(icon: Icons.menu_book_outlined, label: 'Log', onTap: () => _open(ActivityScreen(greenhouseId: g.id))),
         ]),
       ],

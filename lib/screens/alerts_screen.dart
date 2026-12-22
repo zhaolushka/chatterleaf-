@@ -41,7 +41,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
         final earlier = all.where((a) => !today.contains(a)).toList();
         final unread = all.where((a) => !a.read).length;
         return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
           children: [
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Expanded(

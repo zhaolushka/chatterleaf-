@@ -41,7 +41,7 @@ class OfflineBanner extends StatelessWidget {
 class Loading extends StatelessWidget {
   const Loading({super.key});
   @override
-  Widget build(BuildContext context) => const Center(child: CircularProgressIndicator(color: AppColors.black));
+  Widget build(BuildContext context) => const Center(child: CircularProgressIndicator(color: AppColors.primary));
 }
 
 /// A friendly message instead of a crash.
@@ -59,7 +59,7 @@ class ErrorMessage extends StatelessWidget {
 
 /// White card with the soft shadow used everywhere.
 class SoftCard extends StatelessWidget {
-  const SoftCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.radius = 30, this.color = Colors.white});
+  const SoftCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.radius = 22, this.color = Colors.white});
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
@@ -140,9 +140,9 @@ class ArrowCircle extends StatelessWidget {
       );
 }
 
-/// Primary black pill button: label left, lime arrow right.
+/// Primary green pill button, as "Log In" / "Open Window" in Figma.
 class PillButton extends StatelessWidget {
-  const PillButton({super.key, required this.label, required this.onTap, this.loading = false, this.height = 62, this.icon});
+  const PillButton({super.key, required this.label, required this.onTap, this.loading = false, this.height = 54, this.icon});
   final String label;
   final VoidCallback? onTap;
   final bool loading;
@@ -151,31 +151,92 @@ class PillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: AppColors.black,
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(height / 2),
-        elevation: 8,
-        shadowColor: const Color(0x55211D26),
+        elevation: 4,
+        shadowColor: const Color(0x405E9C58),
         child: InkWell(
           borderRadius: BorderRadius.circular(height / 2),
           onTap: loading ? null : onTap,
           child: SizedBox(
             height: height,
             child: Padding(
-              padding: const EdgeInsets.only(left: 24, right: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (icon != null) ...[Icon(icon, color: Colors.white, size: 20), const SizedBox(width: 8)],
-                  Expanded(
-                    child: Text(label, style: nunito(17, FontWeight.w900, color: Colors.white), overflow: TextOverflow.ellipsis),
-                  ),
-                  loading
-                      ? const SizedBox(width: 38, height: 38, child: Padding(padding: EdgeInsets.all(9), child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.lime)))
-                      : const ArrowCircle(),
+                  if (loading)
+                    const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                  else ...[
+                    if (icon != null) ...[Icon(icon, color: Colors.white, size: 22), const SizedBox(width: 10)],
+                    Flexible(
+                      child: Text(label, style: nunito(17, FontWeight.w700, color: Colors.white), overflow: TextOverflow.ellipsis),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
         ),
+      );
+}
+
+/// Secondary light pill button ("Chat", "History" under the plant in Figma).
+class SoftPillButton extends StatelessWidget {
+  const SoftPillButton({super.key, required this.label, required this.icon, required this.onTap, this.height = 46});
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.white.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(height / 2),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(height / 2),
+          onTap: onTap,
+          child: SizedBox(
+            height: height,
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 20, color: AppColors.muted),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label, style: nunito(15, FontWeight.w600, color: AppColors.muted), overflow: TextOverflow.ellipsis)),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// Sensor tile: coloured icon left, small label and value right (Figma plant screen).
+class MetricTile extends StatelessWidget {
+  const MetricTile({super.key, required this.icon, required this.iconColor, required this.label, required this.value, this.alert = false});
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final String value;
+  final bool alert;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.9),
+          borderRadius: BorderRadius.circular(22),
+          border: alert ? Border.all(color: AppColors.red, width: 1.5) : null,
+          boxShadow: AppColors.softShadow,
+        ),
+        child: Row(children: [
+          Icon(icon, color: iconColor, size: 28),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(label, style: nunito(11, FontWeight.w600, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+              const SizedBox(height: 2),
+              Text(value, style: nunito(15, FontWeight.w800, color: alert ? AppColors.red : AppColors.ink), maxLines: 1),
+            ]),
+          ),
+        ]),
       );
 }
 
@@ -338,7 +399,8 @@ class PillSwitch extends StatelessWidget {
       );
 }
 
-/// Segmented control: black selected pill on white.
+/// Segmented control as "Manual / Auto" in Figma: two separate pills,
+/// the selected one is green with white text.
 class PillSegment<T> extends StatelessWidget {
   const PillSegment({super.key, required this.options, required this.selected, required this.onChanged});
   final List<(T, String)> options;
@@ -346,29 +408,33 @@ class PillSegment<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => SoftCard(
-        radius: 26,
-        padding: const EdgeInsets.all(4),
-        child: Row(
-          children: [
-            for (final o in options)
-              Expanded(
+  Widget build(BuildContext context) => Row(
+        children: [
+          for (var i = 0; i < options.length; i++) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: options[i].$1 == selected,
                 child: GestureDetector(
-                  onTap: () => onChanged(o.$1),
+                  onTap: () => onChanged(options[i].$1),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    height: 44,
+                    height: 42,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: o.$1 == selected ? AppColors.black : Colors.transparent,
-                      borderRadius: BorderRadius.circular(22),
+                      color: options[i].$1 == selected ? AppColors.primary : Colors.white,
+                      borderRadius: BorderRadius.circular(21),
+                      boxShadow: options[i].$1 == selected ? null : AppColors.softShadow,
                     ),
-                    child: Text(o.$2, style: nunito(15, FontWeight.w900, color: o.$1 == selected ? Colors.white : AppColors.muted)),
+                    child: Text(options[i].$2,
+                        style: nunito(15, FontWeight.w600, color: options[i].$1 == selected ? Colors.white : AppColors.ink)),
                   ),
                 ),
               ),
+            ),
           ],
-        ),
+        ],
       );
 }
 

@@ -3,27 +3,30 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/mood.dart';
 
-/// Tamyr design tokens — same values as the Figma/canvas mockups.
+/// Tamyr design tokens — taken from the GreenHouse Figma mockups:
+/// mint background, white rounded cards, leaf-green buttons.
 class AppColors {
-  static const background = Color(0xFFFAF7F0); // milk
-  static const ink = Color(0xFF2A2530);
-  static const muted = Color(0xFF6E6878);
-  static const black = Color(0xFF211D26); // primary buttons, active nav
-  static const lime = Color(0xFFC9F26B); // brand accent
-  static const limeDark = Color(0xFF9BCB2E);
-  static const red = Color(0xFFE5484D);
-  static const yellow = Color(0xFFF5B82E);
-  static const green = Color(0xFF3E9B5A);
-  static const sky = Color(0xFF5AA9F7);
-  static const field = Color(0xFFF6F2EA);
-  static const track = Color(0xFFF0EBE1);
+  static const background = Color(0xFFF2F7F0); // mint
+  static const ink = Color(0xFF1E2A1E);
+  static const muted = Color(0xFF6E7B6C);
+  static const black = Color(0xFF2F6B35); // dark leaf green: dark cards, chat bubbles
+  static const primary = Color(0xFF5E9C58); // buttons, active tab, selected pill
+  static const lime = Color(0xFFD6EBD0); // soft green accent
+  static const limeDark = Color(0xFF5E9C58); // switch "on"
+  static const red = Color(0xFFE0352B);
+  static const yellow = Color(0xFFF2A23A);
+  static const green = Color(0xFF5E9C58);
+  static const sky = Color(0xFF3D8FE0);
+  static const field = Color(0xFFEFF6EC);
+  static const track = Color(0xFFE3EDE0);
+  static const border = Color(0xFFCBE0C6);
 
-  /// Pastel card colour of each plant.
+  /// Soft tint of each plant (behind its face). Cards themselves are white, as in Figma.
   static Color pastel(String cropKey) => switch (cropKey) {
-        'tomato' => const Color(0xFFFFE3DD),
-        'cucumber' => const Color(0xFFDFF2DC),
-        'strawberry' => const Color(0xFFFFE2EA),
-        _ => const Color(0xFFEAF3D6),
+        'tomato' => const Color(0xFFFDEDE9),
+        'cucumber' => const Color(0xFFE8F4E5),
+        'strawberry' => const Color(0xFFFCEBF0),
+        _ => const Color(0xFFEEF5E4),
       };
 
   /// Glow behind the character.
@@ -43,8 +46,8 @@ class AppColors {
       };
 
   static const softShadow = [
-    BoxShadow(color: Color(0x0A211D26), blurRadius: 2, offset: Offset(0, 1)),
-    BoxShadow(color: Color(0x12211D26), blurRadius: 32, offset: Offset(0, 12)),
+    BoxShadow(color: Color(0x0F1E2A1E), blurRadius: 2, offset: Offset(0, 1)),
+    BoxShadow(color: Color(0x1A1E2A1E), blurRadius: 16, offset: Offset(0, 6)),
   ];
 }
 
@@ -53,7 +56,7 @@ ThemeData buildAppTheme() {
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.green,
-      primary: AppColors.black,
+      primary: AppColors.primary,
       onPrimary: Colors.white,
       secondary: AppColors.lime,
       onSecondary: AppColors.ink,
@@ -65,7 +68,7 @@ ThemeData buildAppTheme() {
   );
 
   // google_fonts' TextTheme helpers target flutter/material types, so fonts are applied per style.
-  TextStyle n(TextStyle? s, FontWeight w) => GoogleFonts.nunito(textStyle: s, fontWeight: w);
+  TextStyle n(TextStyle? s, FontWeight w) => GoogleFonts.inter(textStyle: s, fontWeight: figmaWeight(w));
   final t = base.textTheme;
   final text = t.copyWith(
     displayLarge: n(t.displayLarge, FontWeight.w900),
@@ -92,22 +95,32 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.black,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      contentTextStyle: GoogleFonts.nunito(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
+      contentTextStyle: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 15),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.field,
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(24),
-        borderSide: const BorderSide(color: AppColors.limeDark, width: 2),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
       ),
     ),
   );
 }
 
-/// Shortcut for the Nunito text style used across screens.
+/// Figma uses Inter with calmer weights than the old Nunito design:
+/// black/extra-bold become bold, bold becomes semi-bold.
+FontWeight figmaWeight(FontWeight w) {
+  if (w.value >= 800) return FontWeight.w700;
+  if (w.value >= 700) return FontWeight.w600;
+  if (w.value >= 600) return FontWeight.w500;
+  return w;
+}
+
+/// Text style used across screens. The name stays from the first version;
+/// the font is now Inter, as in the Figma mockups.
 TextStyle nunito(double size, FontWeight weight, {Color color = AppColors.ink, double? height, double? spacing}) =>
-    GoogleFonts.nunito(fontSize: size, fontWeight: weight, color: color, height: height, letterSpacing: spacing);
+    GoogleFonts.inter(fontSize: size, fontWeight: figmaWeight(weight), color: color, height: height, letterSpacing: spacing);

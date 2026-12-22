@@ -31,7 +31,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           if (!snap.hasData) return const Loading();
           final online = connectivity.online;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
             children: [
               Text('Talk to a plant', style: nunito(34, FontWeight.w900, spacing: -0.8)),
               const SizedBox(height: 4),

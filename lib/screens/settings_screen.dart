@@ -43,7 +43,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context, snap) {
         final beds = snap.data ?? const <Greenhouse>[];
         return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
           children: [
             Text('Settings', style: nunito(34, FontWeight.w900, spacing: -0.8)),
             const SizedBox(height: 14),

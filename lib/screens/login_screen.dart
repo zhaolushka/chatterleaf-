@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/data.dart';
-import '../logic/mood.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
-import '../widgets/plant_avatar.dart';
 
 /// Screen 1. Sign in (M1).
 class LoginScreen extends StatefulWidget {
@@ -47,115 +45,85 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: AutofillGroup(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _Hero(),
-                    const SizedBox(height: 18),
-                    Text('Plants that talk to you', style: nunito(30, FontWeight.w900, height: 1.1, spacing: -0.8)),
-                    const SizedBox(height: 6),
-                    Text('Eco club of School No. 12, Kyzylorda', style: nunito(14, FontWeight.w700, color: AppColors.muted)),
-                    const SizedBox(height: 18),
-                    _Field(
-                      controller: _email,
-                      hint: 'Email',
-                      icon: Icons.mail_outline_rounded,
-                      keyboard: TextInputType.emailAddress,
-                      autofill: AutofillHints.email,
+      body: Stack(
+        children: [
+          // Soft leaf shapes in the corners, as on the Figma login screen.
+          const Positioned(top: -60, right: -70, child: _Leaf(size: 230, angle: 0.6)),
+          const Positioned(bottom: -70, left: -80, child: _Leaf(size: 260, angle: -2.4)),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: AutofillGroup(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const _Logo(),
+                        const SizedBox(height: 10),
+                        Text('Tamyr',
+                            textAlign: TextAlign.center,
+                            style: nunito(40, FontWeight.w800, color: AppColors.black, spacing: -0.8, height: 1.1)),
+                        const SizedBox(height: 6),
+                        Text('Smart greenhouse\nwith plants that talk to you',
+                            textAlign: TextAlign.center, style: nunito(14, FontWeight.w600, color: AppColors.muted, height: 1.35)),
+                        const SizedBox(height: 28),
+                        _Field(
+                          controller: _email,
+                          hint: 'Email',
+                          icon: Icons.mail_outline_rounded,
+                          keyboard: TextInputType.emailAddress,
+                          autofill: AutofillHints.email,
+                        ),
+                        const SizedBox(height: 14),
+                        _Field(
+                          controller: _password,
+                          hint: 'Password',
+                          icon: Icons.lock_outline_rounded,
+                          obscure: _hide,
+                          autofill: AutofillHints.password,
+                          onSubmitted: (_) => _loading ? null : _signIn(),
+                          suffix: IconButton(
+                            tooltip: _hide ? 'Show password' : 'Hide password',
+                            icon: Icon(_hide ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: AppColors.muted),
+                            onPressed: () => setState(() => _hide = !_hide),
+                          ),
+                        ),
+                        if (_error != null) ...[
+                          const SizedBox(height: 10),
+                          Row(children: [
+                            const Icon(Icons.error_rounded, color: AppColors.red, size: 20),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(_error!, style: nunito(14, FontWeight.w600, color: AppColors.red))),
+                          ]),
+                        ],
+                        const SizedBox(height: 24),
+                        Center(
+                          child: SizedBox(
+                            width: 230,
+                            child: PillButton(label: 'Log In', loading: _loading, onTap: _signIn),
+                          ),
+                        ),
+                        if (!kUseFirebase) ...[
+                          const SizedBox(height: 22),
+                          Row(children: [
+                            const Expanded(child: Divider(color: AppColors.border)),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Text('demo', style: nunito(13, FontWeight.w600, color: AppColors.muted)),
+                            ),
+                            const Expanded(child: Divider(color: AppColors.border)),
+                          ]),
+                          const SizedBox(height: 8),
+                          Text('aigul@tamyr.app or school5@tamyr.app · password123',
+                              textAlign: TextAlign.center, style: nunito(12, FontWeight.w600, color: AppColors.muted)),
+                        ],
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                    _Field(
-                      controller: _password,
-                      hint: 'Password',
-                      icon: Icons.lock_outline_rounded,
-                      obscure: _hide,
-                      autofill: AutofillHints.password,
-                      onSubmitted: (_) => _loading ? null : _signIn(),
-                      suffix: IconButton(
-                        tooltip: _hide ? 'Show password' : 'Hide password',
-                        icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: AppColors.muted),
-                        onPressed: () => setState(() => _hide = !_hide),
-                      ),
-                    ),
-                    if (_error != null) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(color: const Color(0xFFFFE9E7), borderRadius: BorderRadius.circular(20)),
-                        child: Row(children: [
-                          const Icon(Icons.error_outline_rounded, color: AppColors.red),
-                          const SizedBox(width: 8),
-                          Expanded(child: Text(_error!, style: nunito(14, FontWeight.w800, color: const Color(0xFFC62F35)))),
-                        ]),
-                      ),
-                    ],
-                    const SizedBox(height: 22),
-                    PillButton(label: 'Sign in', loading: _loading, onTap: _signIn),
-                    if (!kUseFirebase) ...[
-                      const SizedBox(height: 14),
-                      Text('Demo: aigul@tamyr.app or school5@tamyr.app · password123',
-                          textAlign: TextAlign.center, style: nunito(12, FontWeight.w700, color: AppColors.muted)),
-                    ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Hero extends StatelessWidget {
-  const _Hero();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 330,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(38),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFE4F5DF), Color(0xFFCDEBC6)],
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Positioned(
-            left: -40,
-            right: -40,
-            bottom: -80,
-            height: 190,
-            child: Container(decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(200))),
-          ),
-          Positioned(
-            left: 22,
-            top: 24,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const StatusChip(label: 'School greenhouse', background: Color(0xB3FFFFFF), foreground: Color(0xFF3F6B45)),
-              const SizedBox(height: 10),
-              Text('Tamyr', style: nunito(44, FontWeight.w900, spacing: -1.4, height: 1)),
-            ]),
-          ),
-          const Positioned(right: 22, top: 18, child: _Tilted(-6, PlantAvatar(cropKey: 'greens', mood: Mood.happy, size: 92))),
-          const Positioned(left: 6, bottom: 34, child: _Tilted(-10, PlantAvatar(cropKey: 'cucumber', mood: Mood.happy, size: 110))),
-          const Positioned(right: 6, bottom: 38, child: _Tilted(9, PlantAvatar(cropKey: 'strawberry', mood: Mood.happy, size: 106))),
-          const Align(
-            alignment: Alignment(0, 1),
-            child: Padding(
-              padding: EdgeInsets.only(bottom: 14),
-              child: GlowAvatar(cropKey: 'tomato', mood: Mood.happy, size: 138, animate: true),
             ),
           ),
         ],
@@ -164,12 +132,75 @@ class _Hero extends StatelessWidget {
   }
 }
 
-class _Tilted extends StatelessWidget {
-  const _Tilted(this.degrees, this.child);
-  final double degrees;
-  final Widget child;
+/// Green house outline with a sprout inside — the logo from the Figma login screen.
+class _Logo extends StatelessWidget {
+  const _Logo();
+
   @override
-  Widget build(BuildContext context) => Transform.rotate(angle: degrees * 3.14159 / 180, child: child);
+  Widget build(BuildContext context) => Center(
+        child: SizedBox(
+          width: 104,
+          height: 96,
+          child: CustomPaint(
+            painter: _HousePainter(),
+            child: const Padding(
+              padding: EdgeInsets.only(top: 30),
+              child: Center(child: Icon(Icons.eco_rounded, size: 50, color: AppColors.black)),
+            ),
+          ),
+        ),
+      );
+}
+
+class _HousePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height, sw = w * 0.07;
+    final p = Paint()
+      ..color = AppColors.black
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = sw
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    final path = Path()
+      ..moveTo(sw, h * 0.42)
+      ..lineTo(w / 2, sw)
+      ..lineTo(w - sw, h * 0.42)
+      ..lineTo(w - sw, h - sw)
+      ..lineTo(sw, h - sw)
+      ..close();
+    canvas.drawPath(path, p);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Big pale leaf used as a background decoration.
+class _Leaf extends StatelessWidget {
+  const _Leaf({required this.size, required this.angle});
+  final double size;
+  final double angle;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: Transform.rotate(
+          angle: angle,
+          child: Container(
+            width: size,
+            height: size * 0.6,
+            decoration: BoxDecoration(
+              color: const Color(0xFFD5E8CF).withValues(alpha: 0.7),
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(size),
+                bottomRight: Radius.circular(size),
+                topRight: Radius.circular(size * 0.08),
+                bottomLeft: Radius.circular(size * 0.08),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 class _Field extends StatelessWidget {
@@ -193,21 +224,20 @@ class _Field extends StatelessWidget {
   final Widget? suffix;
 
   @override
-  Widget build(BuildContext context) => SoftCard(
-        radius: 29,
-        padding: const EdgeInsets.symmetric(horizontal: 6),
+  Widget build(BuildContext context) => Container(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), boxShadow: AppColors.softShadow),
         child: TextField(
           controller: controller,
           keyboardType: keyboard,
           obscureText: obscure,
           autofillHints: autofill == null ? null : [autofill!],
           onSubmitted: onSubmitted,
-          style: nunito(16, FontWeight.w800),
+          style: nunito(16, FontWeight.w600),
           decoration: InputDecoration(
             hintText: hint,
             labelText: hint,
             floatingLabelBehavior: FloatingLabelBehavior.never,
-            fillColor: Colors.white,
+            fillColor: AppColors.field,
             prefixIcon: Icon(icon, color: AppColors.muted),
             suffixIcon: suffix,
           ),

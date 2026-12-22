@@ -41,49 +41,60 @@ class _GardensScreenState extends State<GardensScreen> {
           final needHelp = beds.where((g) => needsHelp(moodOf(g, online: online))).toList();
           final columns = MediaQuery.sizeOf(context).width > 700 ? 4 : 2;
 
+          final firstName = widget.user.displayName.trim().split(' ').first;
+
           return CustomScrollView(
             slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-                sliver: SliverList.list(children: [
-                  Row(children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: const BoxDecoration(color: AppColors.lime, shape: BoxShape.circle),
-                      alignment: Alignment.center,
-                      child: const PlantAvatar(cropKey: 'greens', mood: Mood.happy, size: 38, shadow: false),
+              SliverToBoxAdapter(
+                // Light green header block with rounded bottom, as in Figma.
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFDDEDD8), Color(0xFFEAF4E6)],
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Sälem,', style: nunito(13, FontWeight.w700, color: AppColors.muted)),
-                        Text(widget.user.displayName, style: nunito(15, FontWeight.w900), overflow: TextOverflow.ellipsis),
-                      ]),
+                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _Bell(dot: widget.unread > 0, onTap: widget.onOpenAlerts),
                     ),
-                    RoundIconButton(icon: Icons.notifications_none_rounded, tooltip: 'Alerts', dot: widget.unread > 0, onTap: widget.onOpenAlerts),
+                    const SizedBox(height: 6),
+                    Text('Hello, ${firstName.isEmpty ? 'friend' : firstName}!',
+                        style: nunito(30, FontWeight.w800, spacing: -0.5, height: 1.1), overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 4),
+                    Text(beds.isEmpty ? 'Our greenhouse' : beds.first.place,
+                        style: nunito(17, FontWeight.w600, color: AppColors.muted), overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 16),
+                    if (beds.isEmpty)
+                      const ErrorMessage('No beds yet. In Firebase mode run the simulator: npm run seed')
+                    else if (needHelp.isNotEmpty)
+                      _HelpCard(beds: needHelp, online: online, onTap: () => _open(needHelp.first))
+                    else
+                      _AllGoodCard(count: beds.length, online: online),
                   ]),
-                  const SizedBox(height: 16),
-                  Text('Our beds', style: nunito(36, FontWeight.w900, spacing: -1, height: 1)),
-                  const SizedBox(height: 6),
-                  Text('${beds.isEmpty ? '' : beds.first.place} · updated ${timeAgo(beds.isEmpty ? null : beds.first.current.updatedAt)}',
-                      style: nunito(14, FontWeight.w700, color: AppColors.muted)),
-                  const SizedBox(height: 16),
-                  if (beds.isEmpty)
-                    const ErrorMessage('No beds yet. In Firebase mode run the simulator: npm run seed')
-                  else if (needHelp.isNotEmpty)
-                    _HelpCard(beds: needHelp, online: online, onTap: () => _open(needHelp.first))
-                  else
-                    _AllGoodCard(count: beds.length, online: online),
-                ]),
+                ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                sliver: SliverToBoxAdapter(
+                  child: Row(children: [
+                    Expanded(child: Text('Your Plants', style: nunito(20, FontWeight.w800))),
+                    if (beds.isNotEmpty)
+                      Text('updated ${timeAgo(beds.first.current.updatedAt)}', style: nunito(13, FontWeight.w600, color: AppColors.muted)),
+                  ]),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 sliver: SliverGrid.count(
                   crossAxisCount: columns,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.74,
+                  mainAxisSpacing: 14,
+                  crossAxisSpacing: 14,
+                  childAspectRatio: 0.8,
                   children: [for (final g in beds) _BedTile(greenhouse: g, online: online, onTap: () => _open(g))],
                 ),
               ),
@@ -93,6 +104,25 @@ class _GardensScreenState extends State<GardensScreen> {
       ),
     );
   }
+}
+
+/// Bell with a green dot for unread alerts (top right in Figma).
+class _Bell extends StatelessWidget {
+  const _Bell({required this.dot, required this.onTap});
+  final bool dot;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: 'Notifications',
+        onPressed: onTap,
+        icon: Badge(
+          isLabelVisible: dot,
+          backgroundColor: AppColors.primary,
+          smallSize: 9,
+          child: const Icon(Icons.notifications_none_rounded, size: 30, color: AppColors.ink),
+        ),
+      );
 }
 
 class _HelpCard extends StatelessWidget {
@@ -111,48 +141,30 @@ class _HelpCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = beds.length;
-    final shown = n.clamp(1, 3).toInt();
     return Material(
-      color: AppColors.black,
-      borderRadius: BorderRadius.circular(30),
-      elevation: 10,
-      shadowColor: const Color(0x66211D26),
+      color: AppColors.field,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
+            boxShadow: AppColors.softShadow,
+          ),
           child: Row(children: [
-            SizedBox(
-              width: 36.0 * shown + 12,
-              height: 48,
-              child: Stack(children: [
-                for (var i = 0; i < shown; i++)
-                  Positioned(
-                    left: i * 36.0,
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: AppColors.pastel(beds[i].cropKey),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.black, width: 3),
-                      ),
-                      alignment: Alignment.center,
-                      child: PlantAvatar(cropKey: beds[i].cropKey, mood: moodOf(beds[i], online: online), size: 38, shadow: false),
-                    ),
-                  ),
-              ]),
-            ),
-            const SizedBox(width: 10),
+            const Icon(Icons.groups_rounded, size: 28, color: AppColors.ink),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(n == 1 ? '1 friend needs help' : '$n friends need help', style: nunito(16, FontWeight.w900, color: Colors.white)),
+                Text(n == 1 ? '1 friend needs help' : '$n friends need help', style: nunito(16, FontWeight.w700)),
                 Text(beds.map(_why).join(' · '),
-                    style: nunito(12, FontWeight.w700, color: const Color(0xFFBDB6C9)), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    style: nunito(12, FontWeight.w600, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
               ]),
             ),
-            const ArrowCircle(),
+            const Icon(Icons.chevron_right_rounded, size: 30, color: AppColors.ink),
           ]),
         ),
       ),
@@ -167,10 +179,11 @@ class _AllGoodCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SoftCard(
-        color: online ? AppColors.lime : const Color(0xFFE3DDD1),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        radius: 16,
+        color: online ? AppColors.lime : const Color(0xFFE3E6E1),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(children: [
-          Icon(online ? Icons.sentiment_very_satisfied_rounded : Icons.bedtime_outlined, size: 30),
+          Icon(online ? Icons.sentiment_very_satisfied_rounded : Icons.bedtime_outlined, size: 28, color: AppColors.black),
           const SizedBox(width: 12),
           Expanded(
             child: Text(online ? 'All $count friends are happy!' : 'No connection — the plants are asleep',
@@ -192,43 +205,39 @@ class _BedTile extends StatelessWidget {
     final mood = moodOf(g, online: online);
     final (t, u) = tempParts(g.current.airTemp, g.settings.units);
     final soil = g.current.soilMoisture.clamp(0, 100).toDouble();
+    // White card: name with a mood dot, the character, a chip with temperature and soil water (Figma).
     return Material(
-      color: AppColors.pastel(g.cropKey),
-      borderRadius: BorderRadius.circular(30),
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(22),
+      elevation: 3,
+      shadowColor: const Color(0x331E2A1E),
       child: InkWell(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                StatusChip(label: moodLabel(mood), dot: AppColors.forMood(mood), background: const Color(0xBFFFFFFF)),
-                const Spacer(),
-                BigNumber(t, u, size: 15),
+                Container(width: 10, height: 10, decoration: BoxDecoration(color: AppColors.forMood(mood), shape: BoxShape.circle)),
+                const SizedBox(width: 6),
+                Expanded(child: Text(g.plantName, style: nunito(16, FontWeight.w800), overflow: TextOverflow.ellipsis)),
               ]),
+              Text('${profileFor(g.cropKey).title} · ${moodLabel(mood)}',
+                  style: nunito(11, FontWeight.w600, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
               Expanded(child: Center(child: FittedBox(child: GlowAvatar(cropKey: g.cropKey, mood: mood, size: 88)))),
-              Text(g.plantName, style: nunito(19, FontWeight.w900, spacing: -0.3)),
-              Text('${profileFor(g.cropKey).title} · ${g.name}', style: nunito(12, FontWeight.w700, color: AppColors.muted)),
-              const SizedBox(height: 8),
-              Row(children: [
-                const Icon(Icons.water_drop_rounded, size: 14, color: Color(0xFF4D8FD6)),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: soil / 100,
-                      minHeight: 6,
-                      color: AppColors.sky,
-                      backgroundColor: const Color(0x14211D26),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text('${soil.round()}%', style: nunito(11, FontWeight.w900)),
-              ]),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(color: AppColors.field, borderRadius: BorderRadius.circular(14)),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Icon(Icons.thermostat_rounded, size: 16, color: AppColors.red),
+                  Flexible(child: Text('$t$u', style: nunito(13, FontWeight.w700), maxLines: 1)),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.water_drop_outlined, size: 15, color: AppColors.sky),
+                  Text('${soil.round()}%', style: nunito(13, FontWeight.w700)),
+                ]),
+              ),
             ],
           ),
         ),

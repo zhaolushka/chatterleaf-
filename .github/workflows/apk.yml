@@ -28,6 +28,24 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # The real google-services.json is secret and not in git. The demo build
+      # does not use Firebase, so a placeholder lets the Gradle plugin run.
+      - name: Placeholder Firebase config for the demo build
+        run: |
+          if [ ! -f android/app/google-services.json ]; then
+            cat > android/app/google-services.json <<'JSON'
+          {
+            "project_info": {"project_number": "000000000000", "project_id": "tamyr-demo", "storage_bucket": "tamyr-demo.appspot.com"},
+            "client": [{
+              "client_info": {"mobilesdk_app_id": "1:000000000000:android:0000000000000000", "android_client_info": {"package_name": "com.chatterleaf.chatterleaf"}},
+              "oauth_client": [],
+              "api_key": [{"current_key": "demo-placeholder"}],
+              "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+            }],
+            "configuration_version": "1"
+          }
+          JSON
+          fi
       - run: flutter build apk --release
       - name: Keep the APK as a build artifact
         uses: actions/upload-artifact@v4

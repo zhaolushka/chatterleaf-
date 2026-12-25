@@ -1,0 +1,46 @@
+# Builds the Android APK (demo mode, no keys) on every push and publishes it.
+# Latest APK: https://github.com/zhaolushka/chatterleaf-/releases/download/apk-latest/app-release.apk
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, tamyr, figma-design]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - name: Keep the APK as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tamyr-apk-${{ github.ref_name }}
+          path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Publish the APK as a release download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Tamyr APK (latest build)
+          body: |
+            Latest Android build of Tamyr from branch `${{ github.ref_name }}`, commit ${{ github.sha }}.
+            Demo mode: log in with aigul@tamyr.app / password123.
+          prerelease: true
+          files: build/app/outputs/flutter-apk/app-release.apk

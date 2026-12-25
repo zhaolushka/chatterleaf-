@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/data.dart';
@@ -47,27 +49,49 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Soft leaf shapes in the corners, as on the Figma login screen.
-          const Positioned(top: -60, right: -70, child: _Leaf(size: 230, angle: 0.6)),
-          const Positioned(bottom: -70, left: -80, child: _Leaf(size: 260, angle: -2.4)),
+          // Landscape photo behind a frosted glass card (new Tamyr design).
+          Positioned.fill(child: Image.asset('assets/images/login_bg.jpg', fit: BoxFit.cover)),
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x40142814), Color(0x00000000), Color(0x00000000), Color(0x59142810)],
+                  stops: [0, 0.22, 0.7, 1],
+                ),
+              ),
+            ),
+          ),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 400),
-                  child: AutofillGroup(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(30),
+                    child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                    child: Container(
+                    padding: const EdgeInsets.fromLTRB(22, 28, 22, 22),
+                    decoration: BoxDecoration(
+                      color: const Color(0x38283C1E),
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: const Color(0x80FFFFFF)),
+                    ),
+                    child: AutofillGroup(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const _Logo(),
                         const SizedBox(height: 10),
-                        Text('Tamyr',
+                        Text('Login',
                             textAlign: TextAlign.center,
-                            style: nunito(40, FontWeight.w800, color: AppColors.black, spacing: -0.8, height: 1.1)),
+                            style: nunito(34, FontWeight.w800, color: Colors.white, spacing: -0.5, height: 1.1)),
                         const SizedBox(height: 6),
-                        Text('Smart greenhouse\nwith plants that talk to you',
-                            textAlign: TextAlign.center, style: nunito(14, FontWeight.w600, color: AppColors.muted, height: 1.35)),
+                        Text('Welcome back, please log in to your account.',
+                            textAlign: TextAlign.center, style: nunito(14, FontWeight.w500, color: Colors.white, height: 1.35)),
                         const SizedBox(height: 28),
                         _Field(
                           controller: _email,
@@ -93,34 +117,37 @@ class _LoginScreenState extends State<LoginScreen> {
                         if (_error != null) ...[
                           const SizedBox(height: 10),
                           Row(children: [
-                            const Icon(Icons.error_rounded, color: AppColors.red, size: 20),
+                            const Icon(Icons.error_rounded, color: Color(0xFFFFD2CB), size: 20),
                             const SizedBox(width: 8),
-                            Expanded(child: Text(_error!, style: nunito(14, FontWeight.w600, color: AppColors.red))),
+                            Expanded(child: Text(_error!, style: nunito(14, FontWeight.w600, color: const Color(0xFFFFD2CB)))),
                           ]),
                         ],
                         const SizedBox(height: 24),
                         Center(
                           child: SizedBox(
-                            width: 230,
-                            child: PillButton(label: 'Log In', loading: _loading, onTap: _signIn),
+                            width: double.infinity,
+                            child: PillButton(label: 'Log in', loading: _loading, onTap: _signIn),
                           ),
                         ),
                         if (!kUseFirebase) ...[
                           const SizedBox(height: 22),
                           Row(children: [
-                            const Expanded(child: Divider(color: AppColors.border)),
+                            const Expanded(child: Divider(color: Color(0x80FFFFFF))),
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Text('demo', style: nunito(13, FontWeight.w600, color: AppColors.muted)),
+                              child: Text('demo', style: nunito(13, FontWeight.w600, color: Colors.white)),
                             ),
-                            const Expanded(child: Divider(color: AppColors.border)),
+                            const Expanded(child: Divider(color: Color(0x80FFFFFF))),
                           ]),
                           const SizedBox(height: 8),
                           Text('aigul@tamyr.app or school5@tamyr.app · password123',
-                              textAlign: TextAlign.center, style: nunito(12, FontWeight.w600, color: AppColors.muted)),
+                              textAlign: TextAlign.center, style: nunito(12, FontWeight.w600, color: Colors.white)),
                         ],
                       ],
                     ),
+                  ),
+                  ),
+                  ),
                   ),
                 ),
               ),
@@ -145,7 +172,7 @@ class _Logo extends StatelessWidget {
             painter: _HousePainter(),
             child: const Padding(
               padding: EdgeInsets.only(top: 30),
-              child: Center(child: Icon(Icons.eco_rounded, size: 50, color: AppColors.black)),
+              child: Center(child: Icon(Icons.eco_rounded, size: 50, color: Colors.white)),
             ),
           ),
         ),
@@ -157,7 +184,7 @@ class _HousePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height, sw = w * 0.07;
     final p = Paint()
-      ..color = AppColors.black
+      ..color = Colors.white
       ..style = PaintingStyle.stroke
       ..strokeWidth = sw
       ..strokeJoin = StrokeJoin.round

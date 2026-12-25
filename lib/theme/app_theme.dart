@@ -6,20 +6,20 @@ import '../logic/mood.dart';
 /// Tamyr design tokens — taken from the GreenHouse Figma mockups:
 /// mint background, white rounded cards, leaf-green buttons.
 class AppColors {
-  static const background = Color(0xFFF2F7F0); // mint
-  static const ink = Color(0xFF1E2A1E);
-  static const muted = Color(0xFF6E7B6C);
-  static const black = Color(0xFF2F6B35); // dark leaf green: dark cards, chat bubbles
-  static const primary = Color(0xFF5E9C58); // buttons, active tab, selected pill
-  static const lime = Color(0xFFD6EBD0); // soft green accent
-  static const limeDark = Color(0xFF5E9C58); // switch "on"
-  static const red = Color(0xFFE0352B);
+  static const background = Color(0xFFF4F6F0); // mint
+  static const ink = Color(0xFF1E2A16);
+  static const muted = Color(0xFF66715E);
+  static const black = Color(0xFF3F6B1F); // dark leaf green: dark cards, chat bubbles
+  static const primary = Color(0xFF3F6B1F); // buttons, active tab, selected pill
+  static const lime = Color(0xFFDCE9BF); // soft green accent
+  static const limeDark = Color(0xFF3F6B1F); // switch "on"
+  static const red = Color(0xFFA8271F);
   static const yellow = Color(0xFFF2A23A);
-  static const green = Color(0xFF5E9C58);
+  static const green = Color(0xFF3F6B1F);
   static const sky = Color(0xFF3D8FE0);
-  static const field = Color(0xFFEFF6EC);
-  static const track = Color(0xFFE3EDE0);
-  static const border = Color(0xFFCBE0C6);
+  static const field = Color(0xFFFFFFFF);
+  static const track = Color(0xFFEEF1EA);
+  static const border = Color(0xFFE6EAE0);
 
   /// Soft tint of each plant (behind its face). Cards themselves are white, as in Figma.
   static Color pastel(String cropKey) => switch (cropKey) {
@@ -68,7 +68,7 @@ ThemeData buildAppTheme() {
   );
 
   // google_fonts' TextTheme helpers target flutter/material types, so fonts are applied per style.
-  TextStyle n(TextStyle? s, FontWeight w) => GoogleFonts.inter(textStyle: s, fontWeight: figmaWeight(w));
+  TextStyle n(TextStyle? s, FontWeight w) => GoogleFonts.sora(textStyle: s, fontWeight: figmaWeight(w));
   final t = base.textTheme;
   final text = t.copyWith(
     displayLarge: n(t.displayLarge, FontWeight.w900),
@@ -95,7 +95,7 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.black,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      contentTextStyle: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 15),
+      contentTextStyle: GoogleFonts.sora(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 15),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -123,4 +123,4 @@ FontWeight figmaWeight(FontWeight w) {
 /// Text style used across screens. The name stays from the first version;
 /// the font is now Inter, as in the Figma mockups.
 TextStyle nunito(double size, FontWeight weight, {Color color = AppColors.ink, double? height, double? spacing}) =>
-    GoogleFonts.inter(fontSize: size, fontWeight: figmaWeight(weight), color: color, height: height, letterSpacing: spacing);
+    GoogleFonts.sora(fontSize: size, fontWeight: figmaWeight(weight), color: color, height: height, letterSpacing: spacing);

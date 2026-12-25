@@ -113,47 +113,53 @@ class _BottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.only(top: 10, bottom: 10 + MediaQuery.paddingOf(context).bottom),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: [BoxShadow(color: Color(0x141E2A1E), blurRadius: 20, offset: Offset(0, -4))],
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < _items.length; i++)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: i == index,
-                label: _items[i].$2,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => onTap(i),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Badge(
-                        isLabelVisible: i == 2 && unread > 0 && i != index,
-                        backgroundColor: AppColors.red,
-                        smallSize: 9,
-                        child: Icon(_items[i].$1, color: i == index ? AppColors.black : AppColors.muted, size: 28),
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 14),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 40),
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: const Color(0xFF16200F),
+          borderRadius: BorderRadius.circular(34),
+          boxShadow: const [BoxShadow(color: Color(0x5916200F), blurRadius: 26, offset: Offset(0, 10))],
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < _items.length; i++)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: i == index,
+                  label: _items[i].$2,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(30),
+                    onTap: () => onTap(i),
+                    child: SizedBox(
+                      height: 56,
+                      child: Center(
+                        child: Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: i == index ? const Color(0xFF9BD15A) : Colors.transparent,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Badge(
+                            isLabelVisible: i == 2 && unread > 0 && i != index,
+                            backgroundColor: const Color(0xFFFF8A7A),
+                            smallSize: 9,
+                            child: Icon(_items[i].$1,
+                                color: i == index ? const Color(0xFF16200F) : const Color(0xFFD9E2CF), size: 26),
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _items[i].$2,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: nunito(11, i == index ? FontWeight.w800 : FontWeight.w600,
-                            color: i == index ? AppColors.black : AppColors.muted),
-                      ),
-                    ]),
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

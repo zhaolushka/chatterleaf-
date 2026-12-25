@@ -154,7 +154,7 @@ class PillButton extends StatelessWidget {
         color: AppColors.primary,
         borderRadius: BorderRadius.circular(height / 2),
         elevation: 4,
-        shadowColor: const Color(0x405E9C58),
+        shadowColor: const Color(0x403F6B1F),
         child: InkWell(
           borderRadius: BorderRadius.circular(height / 2),
           onTap: loading ? null : onTap,

@@ -180,14 +180,14 @@ class MockGreenhouseRepository implements GreenhouseRepository {
 
     const school12 = 'School No. 12, Kyzylorda';
     bed(
-      id: 'school12-bed1', owner: 'teacher-12', name: 'Bed 1', plant: 'Tomi', crop: 'tomato', personality: 'cheerful',
+      id: 'school12-bed1', owner: 'teacher-12', name: 'Bed 1', plant: 'Monstera', crop: 'monstera', personality: 'cheerful',
       place: school12, mode: 'manual',
       settings: const GreenhouseSettings(tempMin: 16, tempMax: 30, humidityMin: 50, humidityMax: 75, soilMin: 35),
       profile: const DayProfile(22, 5, 62),
       scenario: (t, r) => inside(t, heatA, heatB) ? SimReading(round1(43 + _rnd.nextDouble() * 2.5), 35, r.soilMoisture, r.light) : r,
     );
     bed(
-      id: 'school12-bed2', owner: 'teacher-12', name: 'Bed 2', plant: 'Cuke', crop: 'cucumber', personality: 'grumpy',
+      id: 'school12-bed2', owner: 'teacher-12', name: 'Bed 2', plant: 'Calathea', crop: 'calathea', personality: 'grumpy',
       place: school12, mode: 'manual',
       settings: const GreenhouseSettings(tempMin: 18, tempMax: 32, humidityMin: 70, humidityMax: 92, soilMin: 40),
       profile: const DayProfile(25, 4, 80),
@@ -199,20 +199,14 @@ class MockGreenhouseRepository implements GreenhouseRepository {
       soilNow: 24,
     );
     bed(
-      id: 'school12-bed3', owner: 'teacher-12', name: 'Bed 3', plant: 'Berry', crop: 'strawberry', personality: 'gentle',
+      id: 'school12-bed3', owner: 'teacher-12', name: 'Bed 3', plant: 'Basil', crop: 'basil', personality: 'gentle',
       place: school12, mode: 'manual',
       settings: const GreenhouseSettings(tempMin: 12, tempMax: 27, humidityMin: 60, humidityMax: 80, soilMin: 30),
       profile: const DayProfile(20, 4, 70),
       scenario: (t, r) => inside(t, coldA, coldB) ? SimReading(round1(7 + _rnd.nextDouble() * 2), r.airHumidity, r.soilMoisture, r.light) : r,
     );
     bed(
-      id: 'school12-bed4', owner: 'teacher-12', name: 'Bed 4', plant: 'Dilly', crop: 'greens', personality: 'joker',
-      place: school12, mode: 'auto',
-      settings: const GreenhouseSettings(tempMin: 10, tempMax: 25, humidityMin: 55, humidityMax: 85, soilMin: 35),
-      profile: const DayProfile(18, 4, 68),
-    );
-    bed(
-      id: 'school5-bed1', owner: 'school-5', name: 'Bed 1', plant: 'Sprout', crop: 'greens', personality: 'cheerful',
+      id: 'school5-bed1', owner: 'school-5', name: 'Bed 1', plant: 'Basil', crop: 'basil', personality: 'cheerful',
       place: 'School No. 5, Aralsk', mode: 'manual',
       settings: const GreenhouseSettings(tempMin: 10, tempMax: 25, soilMin: 35),
       profile: const DayProfile(18, 4, 68),

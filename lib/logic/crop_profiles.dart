@@ -22,6 +22,33 @@ class CropProfile {
 }
 
 const cropProfiles = <String, CropProfile>{
+  'monstera': CropProfile(
+    key: 'monstera',
+    title: 'Monstera',
+    noun: 'monstera',
+    idealTemp: '18–27 °C',
+    preset: GreenhouseSettings(tempMin: 16, tempMax: 30, humidityMin: 50, humidityMax: 75, soilMin: 35),
+    tempFact: 'Monstera comes from tropical forests: it likes warmth, but strong heat dries its leaves.',
+    funFact: 'My leaves have holes in them, and young leaves are still whole.',
+  ),
+  'calathea': CropProfile(
+    key: 'calathea',
+    title: 'Calathea',
+    noun: 'calathea',
+    idealTemp: '18–27 °C',
+    preset: GreenhouseSettings(tempMin: 18, tempMax: 32, humidityMin: 60, humidityMax: 92, soilMin: 40),
+    tempFact: 'Calathea loves warm, humid air. In dry air the edges of its leaves turn brown.',
+    funFact: 'I lift my leaves in the evening and lower them in the morning.',
+  ),
+  'basil': CropProfile(
+    key: 'basil',
+    title: 'Basil',
+    noun: 'basil',
+    idealTemp: '18–27 °C',
+    preset: GreenhouseSettings(tempMin: 12, tempMax: 27, humidityMin: 50, humidityMax: 80, soilMin: 30),
+    tempFact: 'Basil is afraid of cold: near 5 °C its leaves turn dark.',
+    funFact: 'Basil is a relative of mint.',
+  ),
   'tomato': CropProfile(
     key: 'tomato',
     title: 'Tomatoes',
@@ -59,5 +86,8 @@ const cropProfiles = <String, CropProfile>{
     funFact: 'People grew dill in Ancient Egypt — as medicine.',
   ),
 };
+
+/// Profiles offered in bed settings (the plants from the design).
+const mainProfiles = ['monstera', 'calathea', 'basil'];
 
 CropProfile profileFor(String cropKey) => cropProfiles[cropKey] ?? cropProfiles['greens']!;

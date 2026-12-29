@@ -29,8 +29,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
+        top: false,
         child: Column(children: [
-          const ScreenHeader(title: 'Activity log', subtitle: 'Who switched what'),
+          const TamyrHeader(back: true, eyebrow: 'Who switched what', title: 'Activity log'),
           Expanded(
             child: StreamBuilder<List<DeviceEvent>>(
               stream: _stream,

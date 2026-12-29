@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/data.dart';
 import '../logic/format.dart';
+import '../logic/mood.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 
@@ -45,28 +46,28 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: StreamBuilder<Greenhouse?>(
-          stream: _bed,
-          builder: (context, bedSnap) {
-            final g = bedSnap.data;
-            return Column(children: [
-              ScreenHeader(title: 'History', subtitle: g == null ? null : '${g.plantName} · ${g.name}'),
-              Expanded(
-                child: g == null
-                    ? const Loading()
-                    : StreamBuilder<List<HistoryPoint>>(
-                        stream: _points,
-                        builder: (context, snap) {
-                          if (snap.hasError) return ErrorMessage('Could not load history.\n${snap.error}');
-                          if (!snap.hasData) return const Loading();
-                          return _content(g, snap.data!);
-                        },
-                      ),
-              ),
-            ]);
-          },
-        ),
+      body: StreamBuilder<Greenhouse?>(
+        stream: _bed,
+        builder: (context, bedSnap) {
+          final g = bedSnap.data;
+          if (g == null) return const Loading();
+          return StreamBuilder<List<HistoryPoint>>(
+            stream: _points,
+            builder: (context, snap) => ListView(
+              padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
+              children: [
+                TamyrHeader(back: true, eyebrow: '${g.plantName} · ${g.name}', title: 'History'),
+                const SizedBox(height: 16),
+                if (snap.hasError)
+                  ErrorMessage('Could not load history.\n${snap.error}')
+                else if (!snap.hasData)
+                  const Padding(padding: EdgeInsets.all(40), child: Loading())
+                else
+                  _content(g, snap.data!),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -89,67 +90,50 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ? 'Last 24 hours'
         : '${DateFormat.MMMd().format(from)} – ${DateFormat.MMMd().format(now)} · ${_period == _Period.week ? 7 : 31} days';
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-      children: [
-        // Parameter tabs.
-        SizedBox(
-          height: 40,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final p in _Param.values)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: _Tab(
-                    label: _ParamSpec.of(p, g.settings).title,
-                    selected: p == _param,
-                    onTap: () => setState(() => _param = p),
-                  ),
-                ),
-            ],
+    return Column(children: [
+      PillRow(children: [
+        for (final p in _Param.values)
+          ChoicePill(label: _ParamSpec.of(p, g.settings).title, selected: p == _param, onTap: () => setState(() => _param = p)),
+      ]),
+      const SizedBox(height: 12),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${spec.title} now', style: nunito(13, FontWeight.w400, color: AppColors.muted)),
+                    Text(spec.format(current),
+                        style: nunito(34, FontWeight.w700, spacing: -0.7, height: 1.2, color: spec.state(current) == 0 ? AppColors.ink : AppColors.red)),
+                  ]),
+                  _PeriodSwitch(selected: _period, onChanged: _setPeriod),
+                ],
+              ),
+              Text(range, style: nunito(12, FontWeight.w400, color: AppColors.muted)),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 170,
+                child: values.length < 2
+                    ? Center(child: Text('Not enough data yet', style: nunito(13, FontWeight.w500, color: AppColors.muted)))
+                    : CustomPaint(size: Size.infinite, painter: _ChartPainter(values, from, now, spec, _period)),
+              ),
+              const SizedBox(height: 8),
+              Text(spec.lo == null && spec.hi == null ? spec.normalText : 'Green band · ${spec.normalText}',
+                  style: nunito(12, FontWeight.w400, color: AppColors.muted)),
+            ]),
           ),
-        ),
-        const SizedBox(height: 12),
-        PillSegment<_Period>(
-          options: const [(_Period.day, 'Day'), (_Period.week, 'Week'), (_Period.month, 'Month')],
-          selected: _period,
-          onChanged: _setPeriod,
-        ),
-        const SizedBox(height: 14),
-        SoftCard(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Icon(spec.icon, color: spec.color, size: 26),
-              const SizedBox(width: 8),
-              Expanded(child: Text(spec.title, style: nunito(16, FontWeight.w700))),
-              _StateChip(state: spec.state(current)),
-            ]),
-            const SizedBox(height: 6),
-            Text(spec.format(current), style: nunito(32, FontWeight.w800, spacing: -0.5)),
-            Text(range, style: nunito(12, FontWeight.w600, color: AppColors.muted)),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 170,
-              child: values.length < 2
-                  ? Center(child: Text('Not enough data yet', style: nunito(13, FontWeight.w600, color: AppColors.muted)))
-                  : CustomPaint(
-                      size: Size.infinite,
-                      painter: _ChartPainter(values, from, now, spec, _period),
-                    ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(spacing: 14, runSpacing: 4, children: [
-              _Legend(color: AppColors.primary.withValues(alpha: 0.25), label: spec.normalText),
-              _Legend(color: AppColors.red, label: 'Out of range', dot: true),
-            ]),
-          ]),
-        ),
-        const SizedBox(height: 12),
-        _Observation(spec: spec, values: values),
-      ],
-    );
+          const SizedBox(height: 12),
+          _Observation(spec: spec, values: values),
+        ]),
+      ),
+    ]);
   }
 }
 
@@ -193,7 +177,7 @@ class _ParamSpec {
             highText: 'too hot',
           ),
         _Param.soil => _ParamSpec(
-            title: 'Soil Moisture',
+            title: 'Soil',
             icon: Icons.water_drop_outlined,
             color: AppColors.sky,
             read: (h) => h.soilMoisture,
@@ -206,7 +190,7 @@ class _ParamSpec {
             highText: '',
           ),
         _Param.air => _ParamSpec(
-            title: 'Air Humidity',
+            title: 'Humidity',
             icon: Icons.waves_rounded,
             color: AppColors.sky,
             read: (h) => h.airHumidity,
@@ -219,7 +203,7 @@ class _ParamSpec {
             highText: 'air too humid',
           ),
         _Param.light => _ParamSpec(
-            title: 'Light Intensity',
+            title: 'Light',
             icon: Icons.wb_sunny_outlined,
             color: AppColors.yellow,
             read: (h) => h.light,
@@ -247,68 +231,33 @@ class _ParamSpec {
   }
 }
 
-class _Tab extends StatelessWidget {
-  const _Tab({required this.label, required this.selected, required this.onTap});
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+/// Day | Week | Month inside the chart card.
+class _PeriodSwitch extends StatelessWidget {
+  const _PeriodSwitch({required this.selected, required this.onChanged});
+  final _Period selected;
+  final ValueChanged<_Period> onChanged;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        selected: selected,
-        child: GestureDetector(
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? AppColors.black : Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: selected ? AppColors.black : AppColors.border),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(20)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (final (p, label) in const [(_Period.day, 'Day'), (_Period.week, 'Week'), (_Period.month, 'Month')])
+            Semantics(
+              button: true,
+              selected: p == selected,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onChanged(p),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+                  decoration: BoxDecoration(color: p == selected ? Colors.white : Colors.transparent, borderRadius: BorderRadius.circular(18)),
+                  child: Text(label, style: nunito(12, p == selected ? FontWeight.w700 : FontWeight.w400, color: p == selected ? AppColors.ink : AppColors.muted)),
+                ),
+              ),
             ),
-            child: Text(label, style: nunito(14, FontWeight.w600, color: selected ? Colors.white : AppColors.ink)),
-          ),
-        ),
+        ]),
       );
-}
-
-class _StateChip extends StatelessWidget {
-  const _StateChip({required this.state});
-  final int state;
-
-  @override
-  Widget build(BuildContext context) {
-    final (text, bg, fg) = switch (state) {
-      -1 => ('Below normal', const Color(0xFFFDECEA), AppColors.red),
-      1 => ('Above normal', const Color(0xFFFDECEA), AppColors.red),
-      _ => ('Normal', AppColors.lime, AppColors.black),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
-      child: Text(text, style: nunito(12, FontWeight.w700, color: fg)),
-    );
-  }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.color, required this.label, this.dot = false});
-  final Color color;
-  final String label;
-  final bool dot;
-
-  @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: dot ? 9 : 16,
-          height: 9,
-          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(dot ? 5 : 2)),
-        ),
-        const SizedBox(width: 6),
-        Text(label, style: nunito(12, FontWeight.w600, color: AppColors.muted)),
-      ]);
 }
 
 /// "Observation" card: when the value left its range, and the worst value.
@@ -319,52 +268,49 @@ class _Observation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String text;
-    var bad = false;
     if (values.isEmpty) {
-      text = 'No readings for this period yet.';
-    } else {
-      final lowDays = <DateTime>{};
-      final highDays = <DateTime>{};
-      for (final (t, v) in values) {
-        final day = DateTime(t.year, t.month, t.day);
-        final st = spec.state(v);
-        if (st < 0) lowDays.add(day);
-        if (st > 0) highDays.add(day);
-      }
-      final minV = values.map((e) => e.$2).reduce(math.min);
-      final maxV = values.map((e) => e.$2).reduce(math.max);
-      String days(Set<DateTime> d) => (d.toList()..sort()).map((x) => DateFormat.MMMd().format(x)).join(', ');
-      if (lowDays.isNotEmpty) {
-        bad = true;
-        text = '${spec.lowText[0].toUpperCase()}${spec.lowText.substring(1)} on ${days(lowDays)}. '
-            'Minimum: ${spec.format(minV)} (lower threshold: ${spec.format(spec.lo!)}).';
-      } else if (highDays.isNotEmpty) {
-        bad = true;
-        text = '${spec.highText[0].toUpperCase()}${spec.highText.substring(1)} on ${days(highDays)}. '
-            'Maximum: ${spec.format(maxV)} (upper threshold: ${spec.format(spec.hi!)}).';
-      } else {
-        text = 'Everything stayed in the normal range. Lowest ${spec.format(minV)}, highest ${spec.format(maxV)}.';
-      }
+      return const ToneCard(
+          icon: Icons.info_outline_rounded, title: 'No readings yet', text: 'Try another period.', background: Colors.white, foreground: AppColors.ink);
     }
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: bad ? const Color(0xFFFDECEA) : AppColors.field,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: bad ? AppColors.red.withValues(alpha: 0.35) : AppColors.border),
-      ),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(bad ? Icons.warning_amber_rounded : Icons.eco_rounded, color: bad ? AppColors.red : AppColors.black),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Observation', style: nunito(15, FontWeight.w800)),
-            const SizedBox(height: 2),
-            Text(text, style: nunito(13, FontWeight.w500, height: 1.35)),
-          ]),
-        ),
-      ]),
+    final lowDays = <DateTime>{};
+    final highDays = <DateTime>{};
+    for (final (t, v) in values) {
+      final day = DateTime(t.year, t.month, t.day);
+      final st = spec.state(v);
+      if (st < 0) lowDays.add(day);
+      if (st > 0) highDays.add(day);
+    }
+    final minV = values.map((e) => e.$2).reduce(math.min);
+    final maxV = values.map((e) => e.$2).reduce(math.max);
+    String days(Set<DateTime> d) => (d.toList()..sort()).map((x) => DateFormat.MMMd().format(x)).join(', ');
+    String cap(String t) => '${t[0].toUpperCase()}${t.substring(1)}';
+    if (lowDays.isNotEmpty) {
+      final (bg, fg, _) = AppColors.tone(spec.lowText == 'too cold' ? Mood.cold : Mood.thirsty);
+      return ToneCard(
+        icon: spec.icon,
+        title: '${cap(spec.lowText)} on ${days(lowDays)}',
+        text: 'Lowest ${spec.format(minV)} · normal starts at ${spec.format(spec.lo!)}',
+        background: bg,
+        foreground: fg,
+      );
+    }
+    if (highDays.isNotEmpty) {
+      final (bg, fg, _) = AppColors.tone(Mood.hot);
+      return ToneCard(
+        icon: spec.icon,
+        title: '${cap(spec.highText)} on ${days(highDays)}',
+        text: 'Highest ${spec.format(maxV)} · normal is up to ${spec.format(spec.hi!)}',
+        background: bg,
+        foreground: fg,
+      );
+    }
+    final (bg, fg, _) = AppColors.tone(Mood.happy);
+    return ToneCard(
+      icon: Icons.eco_outlined,
+      title: spec.lo == null && spec.hi == null ? 'Light for this period' : 'Everything was normal',
+      text: 'Lowest ${spec.format(minV)} · highest ${spec.format(maxV)}',
+      background: bg,
+      foreground: fg,
     );
   }
 }
@@ -384,7 +330,7 @@ class _ChartPainter extends CustomPainter {
     final span = to.difference(from).inMinutes.toDouble();
     double x(DateTime t) => left + w * (t.difference(from).inMinutes / span).clamp(0.0, 1.0);
     double y(double v) => top + h * (1 - ((v - spec.min) / (spec.max - spec.min)).clamp(0.0, 1.0));
-    const label = TextStyle(color: AppColors.muted, fontSize: 10, fontWeight: FontWeight.w600);
+    const label = TextStyle(fontFamily: 'Sora', color: AppColors.muted, fontSize: 10, fontWeight: FontWeight.w600);
 
     void text(String s, Offset at, {bool right = false}) {
       final tp = TextPainter(text: TextSpan(text: s, style: label), textDirection: TextDirection.ltr)..layout();
@@ -444,7 +390,7 @@ class _ChartPainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = AppColors.black
+        ..color = AppColors.primary
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5
         ..strokeCap = StrokeCap.round,

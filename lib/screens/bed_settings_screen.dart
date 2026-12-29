@@ -168,8 +168,9 @@ class _BedSettingsScreenState extends State<BedSettingsScreen> {
     final g = _g;
     return Scaffold(
       body: SafeArea(
+        top: false,
         child: Column(children: [
-          ScreenHeader(title: 'Settings', subtitle: g == null ? null : '${g.plantName} · ${g.name}'),
+          TamyrHeader(back: true, eyebrow: g == null ? null : '${g.plantName} · ${g.name}', title: 'Limits'),
           const OfflineBanner(),
           Expanded(
             child: g == null
@@ -177,10 +178,10 @@ class _BedSettingsScreenState extends State<BedSettingsScreen> {
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
                     children: [
-                      Text('Crop profile', style: nunito(16, FontWeight.w800)),
+                      Text('Plant profile', style: nunito(16, FontWeight.w800)),
                       const SizedBox(height: 8),
                       Row(children: [
-                        for (final p in cropProfiles.values) ...[
+                        for (final p in mainProfiles.map(profileFor)) ...[
                           Expanded(
                             child: GestureDetector(
                               onTap: () => _applyProfile(p),
@@ -200,7 +201,7 @@ class _BedSettingsScreenState extends State<BedSettingsScreen> {
                               ),
                             ),
                           ),
-                          if (p.key != cropProfiles.keys.last) const SizedBox(width: 8),
+                          if (p.key != mainProfiles.last) const SizedBox(width: 8),
                         ],
                       ]),
                       const SizedBox(height: 14),

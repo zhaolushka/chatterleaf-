@@ -12,14 +12,14 @@ void main() {
     await tester.pumpWidget(const TamyrApp());
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Tamyr'), findsWidgets);
-    expect(find.text('Log In'), findsOneWidget);
+    expect(find.text('Log in'), findsOneWidget);
   });
 
   testWidgets('Wrong password shows a clear error (M1)', (tester) async {
     await tester.pumpWidget(const TamyrApp());
     await tester.pump(const Duration(milliseconds: 100));
     await tester.enterText(find.byType(TextField).at(1), 'wrong');
-    await tester.tap(find.text('Log In'));
+    await tester.tap(find.text('Log in'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Wrong email or password'), findsOneWidget);
   });

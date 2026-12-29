@@ -110,7 +110,7 @@ const _voices = <Personality, _Voice>{
     unknown: ['Sorry, I didn’t quite understand…', 'Could you ask in another way?'],
   ),
   Personality.joker: _Voice(
-    hello: ['Yo! Dilly on the line!', 'Hey hey! What’s up?', 'Hi! Just here, being green.'],
+    hello: ['Yo! Your plant on the line!', 'Hey hey! What’s up?', 'Hi! Just here, being green.'],
     happy: ['Feeling dill-ightful!', 'All good in the herb-hood!', 'Green with happiness!'],
     complain: ['This is not funny!', 'Jokes are over!', 'No time for puns!'],
     thanks: ['Thanks! You’re my hero!', 'Five stars, would grow again!', 'Now that’s service!'],

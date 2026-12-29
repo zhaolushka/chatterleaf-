@@ -11,7 +11,6 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.1
   cupertino_icons: ^1.0.8
-  google_fonts: ^6.2.1
   intl: ^0.20.2
   # Firebase is used only when the app is started with --dart-define=USE_FIREBASE=true.
   # By default the app runs in demo mode with an in-memory database (no keys needed).
@@ -29,3 +28,15 @@ flutter:
   assets:
     - assets/plants/
     - assets/images/
+  # Sora is bundled, so the design looks the same without internet.
+  fonts:
+    - family: Sora
+      fonts:
+        - asset: assets/fonts/Sora-400.ttf
+          weight: 400
+        - asset: assets/fonts/Sora-500.ttf
+          weight: 500
+        - asset: assets/fonts/Sora-600.ttf
+          weight: 600
+        - asset: assets/fonts/Sora-700.ttf
+          weight: 700

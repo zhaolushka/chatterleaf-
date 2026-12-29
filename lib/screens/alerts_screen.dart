@@ -5,7 +5,6 @@ import '../logic/format.dart';
 import '../logic/mood.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
-import '../widgets/plant_avatar.dart';
 import 'bed_screen.dart';
 
 /// Screen 7. Alerts (M5): the plants call for help in their own voice.
@@ -40,26 +39,31 @@ class _AlertsScreenState extends State<AlertsScreen> {
         final today = all.where((a) => a.ts != null && a.ts!.year == now.year && a.ts!.month == now.month && a.ts!.day == now.day).toList();
         final earlier = all.where((a) => !today.contains(a)).toList();
         final unread = all.where((a) => !a.read).length;
+        final yesterday = now.subtract(const Duration(days: 1));
+        bool isYesterday(AlertItem a) => a.ts != null && a.ts!.year == yesterday.year && a.ts!.month == yesterday.month && a.ts!.day == yesterday.day;
+        final yest = earlier.where(isYesterday).toList();
+        final older = earlier.where((a) => !isYesterday(a)).toList();
         return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+          padding: EdgeInsets.only(bottom: navSpace(context)),
           children: [
-            Text('Notifications', style: nunito(28, FontWeight.w800, spacing: -0.5)),
-            const SizedBox(height: 4),
-            Row(children: [
-              Expanded(
-                child: Text(unread == 0 ? 'No new notifications' : (unread == 1 ? '1 new notification' : '$unread new notifications'),
-                    style: nunito(14, FontWeight.w600, color: AppColors.muted)),
-              ),
-              if (unread > 0)
-                TextButton(
-                  onPressed: () => greenhouseRepository.markAllAlertsRead(widget.uid),
-                  child: Text('Mark all as read', style: nunito(13, FontWeight.w700, color: AppColors.primary)),
-                ),
-            ]),
-            const SizedBox(height: 12),
-            if (all.isEmpty) const ErrorMessage('No alerts — everyone is fine.'),
-            if (today.isNotEmpty) ...[_label('Today'), for (final a in today) _row(a)],
-            if (earlier.isNotEmpty) ...[_label('Earlier'), for (final a in earlier) _row(a)],
+            TamyrHeader(eyebrow: unread == 0 ? 'Nothing new' : '$unread new', title: 'Notifications'),
+            const OfflineBanner(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (all.isEmpty) const ErrorMessage('No alerts — everyone is fine.'),
+                if (today.isNotEmpty) ...[_label('Today'), for (final a in today) _row(a)],
+                if (yest.isNotEmpty) ...[_label('Yesterday'), for (final a in yest) _row(a)],
+                if (older.isNotEmpty) ...[_label('Earlier'), for (final a in older) _row(a)],
+                if (unread > 0)
+                  Center(
+                    child: TextButton(
+                      onPressed: () => greenhouseRepository.markAllAlertsRead(widget.uid),
+                      child: Text('Mark all as read', style: nunito(14, FontWeight.w700, color: AppColors.primary)),
+                    ),
+                  ),
+              ]),
+            ),
           ],
         );
       },
@@ -67,70 +71,33 @@ class _AlertsScreenState extends State<AlertsScreen> {
   }
 
   Widget _label(String t) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 10, 0, 8),
-        child: Text(t, style: nunito(16, FontWeight.w800)),
+        padding: const EdgeInsets.fromLTRB(6, 6, 0, 10),
+        child: Text(t, style: nunito(13, FontWeight.w700, color: AppColors.muted)),
       );
 
+  /// New alerts are coloured by the problem, read ones are white.
   Widget _row(AlertItem a) {
-    final fresh = !a.read;
     final mood = _moodFor(a);
+    final (bg, fg, _) = AppColors.tone(mood);
+    final title = switch (mood) {
+      Mood.thirsty => '${a.plantName}: soil is dry',
+      Mood.cold => '${a.plantName} is too cold',
+      _ => '${a.plantName} is too hot',
+    };
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        elevation: fresh ? 2 : 0,
-        shadowColor: const Color(0x331E2A1E),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () => _open(a),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: fresh ? AppColors.border : const Color(0xFFE8EDE6)),
-            ),
-            child: Row(children: [
-              Container(
-                width: 56,
-                height: 56,
-                padding: const EdgeInsets.all(4),
-                decoration: const BoxDecoration(color: AppColors.field, shape: BoxShape.circle),
-                child: PlantAvatar(cropKey: a.cropKey, mood: mood, size: 48, shadow: false),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Expanded(child: Text(a.plantName, style: nunito(15, FontWeight.w800), overflow: TextOverflow.ellipsis)),
-                    Text(timeAgo(a.ts), style: nunito(12, FontWeight.w600, color: AppColors.muted)),
-                    if (fresh) ...[
-                      const SizedBox(width: 6),
-                      Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
-                    ],
-                  ]),
-                  const SizedBox(height: 2),
-                  Row(children: [
-                    Icon(_iconFor(a), size: 16, color: AppColors.forMood(mood)),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(a.message,
-                          style: nunito(13, fresh ? FontWeight.w700 : FontWeight.w500, color: fresh ? AppColors.ink : AppColors.muted, height: 1.3)),
-                    ),
-                  ]),
-                ]),
-              ),
-            ]),
-          ),
-        ),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: ToneCard(
+        icon: switch (mood) {
+          Mood.thirsty => Icons.water_drop_outlined,
+          Mood.cold => Icons.ac_unit_rounded,
+          _ => Icons.thermostat_rounded,
+        },
+        title: title,
+        text: '${a.message}\n${timeAgo(a.ts)}',
+        background: a.read ? Colors.white : bg,
+        foreground: a.read ? AppColors.ink : fg,
+        onTap: () => _open(a),
       ),
     );
   }
-
-  IconData _iconFor(AlertItem a) => switch (a.param) {
-        'soilMoisture' => Icons.water_drop_outlined,
-        'airHumidity' => Icons.waves_rounded,
-        'light' => Icons.wb_sunny_outlined,
-        _ => Icons.thermostat_rounded,
-      };
 }

@@ -21,7 +21,7 @@ class OfflineBanner extends StatelessWidget {
                 width: double.infinity,
                 margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(20)),
+                decoration: BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(22)),
                 child: Row(
                   children: [
                     const Icon(Icons.wifi_off_rounded, color: Colors.white),
@@ -389,7 +389,7 @@ class PillSwitch extends StatelessWidget {
             height: 34,
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: onChanged == null ? const Color(0xFFD9D3C7) : (value ? AppColors.limeDark : const Color(0xFFE3DDD1)),
+              color: value ? (onChanged == null ? const Color(0xFF9DB48A) : AppColors.primary) : const Color(0xFFC9CFC2),
               borderRadius: BorderRadius.circular(17),
             ),
             alignment: value ? Alignment.centerRight : Alignment.centerLeft,
@@ -462,5 +462,172 @@ class ScreenHeader extends StatelessWidget {
             right ?? const SizedBox(width: 46),
           ],
         ),
+      );
+}
+
+/// Bottom space so the floating menu never covers the last item of a tab.
+double navSpace(BuildContext context) => 104 + MediaQuery.paddingOf(context).bottom;
+
+/// Light block with rounded bottom corners at the top of every screen:
+/// logo (tabs) or a back button (inner screens), a small line, a big title.
+class TamyrHeader extends StatelessWidget {
+  const TamyrHeader({super.key, required this.title, this.eyebrow, this.subtitle, this.back = false, this.image, this.child, this.bottom = 24});
+  final String title;
+  final String? eyebrow;
+  final String? subtitle;
+  final bool back;
+
+  /// Asset of a plant shown on the right.
+  final String? image;
+  final Widget? child;
+  final double bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (back)
+        RoundIconButton(icon: Icons.chevron_left_rounded, tooltip: 'Back', size: 44, onTap: () => Navigator.of(context).maybePop())
+      else
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          Image.asset('assets/images/logo.png', height: 22),
+          const SizedBox(width: 6),
+          Text('tamyr', style: nunito(15, FontWeight.w800)),
+        ]),
+      const SizedBox(height: 14),
+      if (eyebrow != null) Text(eyebrow!, style: nunito(15, FontWeight.w400, color: const Color(0xFF3E4936))),
+      const SizedBox(height: 6),
+      Text(title, style: nunito(34, FontWeight.w700, height: 1.1, spacing: -0.7)),
+      if (subtitle != null) ...[
+        const SizedBox(height: 8),
+        Text(subtitle!, style: nunito(14, FontWeight.w400, color: const Color(0xFF3E4936), height: 1.4)),
+      ],
+    ]);
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
+      child: Container(
+        width: double.infinity,
+        color: AppColors.header,
+        child: Stack(children: [
+          if (image != null) Positioned(right: -20, bottom: 8, top: MediaQuery.paddingOf(context).top + 8, width: 165, child: Image.asset(image!, fit: BoxFit.contain, alignment: Alignment.bottomCenter)),
+          Padding(
+            padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 16, 24, bottom),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(padding: EdgeInsets.only(right: image == null ? 0 : 125), child: text),
+              if (child != null) child!,
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Rounded chip: plant picker, history parameter, quick question.
+class ChoicePill extends StatelessWidget {
+  const ChoicePill({super.key, required this.label, required this.onTap, this.selected = false});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? AppColors.lime : Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              child: Text(label, style: nunito(14, selected ? FontWeight.w700 : FontWeight.w500)),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Horizontal row of [ChoicePill]s that scrolls on narrow phones.
+class PillRow extends StatelessWidget {
+  const PillRow({super.key, required this.children, this.padding = const EdgeInsets.symmetric(horizontal: 16)});
+  final List<Widget> children;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: padding,
+        child: Row(children: [
+          for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: 8), children[i]],
+        ]),
+      );
+}
+
+/// Coloured message row: icon, title, small line, arrow (alerts, history).
+class ToneCard extends StatelessWidget {
+  const ToneCard({super.key, required this.icon, required this.title, required this.text, required this.background, required this.foreground, this.onTap});
+  final IconData icon;
+  final String title;
+  final String text;
+  final Color background;
+  final Color foreground;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: background,
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+            child: Row(children: [
+              Icon(icon, color: foreground, size: 23),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: nunito(15, FontWeight.w700, color: foreground)),
+                  const SizedBox(height: 2),
+                  Text(text, style: nunito(13, FontWeight.w400, color: foreground, height: 1.35)),
+                ]),
+              ),
+              if (onTap != null) Icon(Icons.chevron_right_rounded, color: foreground, size: 22),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// White two-part switch "Manual | Auto".
+class ModeSwitch extends StatelessWidget {
+  const ModeSwitch({super.key, required this.auto, required this.onChanged});
+  final bool auto;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
+        child: Row(children: [
+          for (final (value, label) in const [(false, 'Manual'), (true, 'Auto')])
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: auto == value,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onChanged(value),
+                  child: Container(
+                    height: 46,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: auto == value ? AppColors.lime : Colors.transparent, borderRadius: BorderRadius.circular(24)),
+                    child: Text(label, style: nunito(15, auto == value ? FontWeight.w700 : FontWeight.w500, color: auto == value ? AppColors.ink : AppColors.muted)),
+                  ),
+                ),
+              ),
+            ),
+        ]),
       );
 }

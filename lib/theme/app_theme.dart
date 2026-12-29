@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/mood.dart';
@@ -6,7 +5,8 @@ import '../logic/mood.dart';
 /// Tamyr design tokens — taken from the GreenHouse Figma mockups:
 /// mint background, white rounded cards, leaf-green buttons.
 class AppColors {
-  static const background = Color(0xFFF4F6F0); // mint
+  static const background = Color(0xFFEFF2EA);
+  static const header = Color(0xFFF4F6F0); // top block of every screen
   static const ink = Color(0xFF1E2A16);
   static const muted = Color(0xFF66715E);
   static const black = Color(0xFF3F6B1F); // dark leaf green: dark cards, chat bubbles
@@ -45,6 +45,15 @@ class AppColors {
         Mood.sleepy => muted,
       };
 
+  /// Badge and callout colours of a mood: (background, text, progress bar).
+  static (Color, Color, Color) tone(Mood m) => switch (m) {
+        Mood.happy => (lime, primary, const Color(0xFF8FC25A)),
+        Mood.hot => (const Color(0xFFFBE4E1), red, const Color(0xFFE79A8F)),
+        Mood.cold => (const Color(0xFFE3ECF7), const Color(0xFF2B5C8F), const Color(0xFF8FB3DC)),
+        Mood.thirsty => (const Color(0xFFFCF0D4), const Color(0xFF8A5A0B), const Color(0xFFE8BE5E)),
+        Mood.sleepy => (track, muted, const Color(0xFFC9CFC2)),
+      };
+
   static const softShadow = [
     BoxShadow(color: Color(0x0F1E2A1E), blurRadius: 2, offset: Offset(0, 1)),
     BoxShadow(color: Color(0x1A1E2A1E), blurRadius: 16, offset: Offset(0, 6)),
@@ -68,7 +77,7 @@ ThemeData buildAppTheme() {
   );
 
   // google_fonts' TextTheme helpers target flutter/material types, so fonts are applied per style.
-  TextStyle n(TextStyle? s, FontWeight w) => GoogleFonts.sora(textStyle: s, fontWeight: figmaWeight(w));
+  TextStyle n(TextStyle? s, FontWeight w) => (s ?? const TextStyle()).copyWith(fontFamily: 'Sora', fontWeight: figmaWeight(w));
   final t = base.textTheme;
   final text = t.copyWith(
     displayLarge: n(t.displayLarge, FontWeight.w900),
@@ -95,7 +104,7 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.black,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      contentTextStyle: GoogleFonts.sora(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 15),
+      contentTextStyle: const TextStyle(fontFamily: 'Sora', color: Colors.white, fontWeight: FontWeight.w500, fontSize: 14),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -111,7 +120,7 @@ ThemeData buildAppTheme() {
   );
 }
 
-/// Figma uses Inter with calmer weights than the old Nunito design:
+/// Calmer weights than in the first version:
 /// black/extra-bold become bold, bold becomes semi-bold.
 FontWeight figmaWeight(FontWeight w) {
   if (w.value >= 800) return FontWeight.w700;
@@ -121,6 +130,6 @@ FontWeight figmaWeight(FontWeight w) {
 }
 
 /// Text style used across screens. The name stays from the first version;
-/// the font is now Inter, as in the Figma mockups.
+/// the font is now Sora.
 TextStyle nunito(double size, FontWeight weight, {Color color = AppColors.ink, double? height, double? spacing}) =>
-    GoogleFonts.sora(fontSize: size, fontWeight: figmaWeight(weight), color: color, height: height, letterSpacing: spacing);
+    TextStyle(fontFamily: 'Sora', fontSize: size, fontWeight: figmaWeight(weight), color: color, height: height, letterSpacing: spacing);

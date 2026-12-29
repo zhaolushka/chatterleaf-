@@ -6,14 +6,14 @@ import '../data/alert_service.dart';
 import '../data/automation_service.dart';
 import '../data/data.dart';
 import '../theme/app_theme.dart';
-import '../widgets/common.dart';
 import 'alerts_screen.dart';
 import 'bed_screen.dart';
 import 'chat_list_screen.dart';
+import 'devices_screen.dart';
 import 'gardens_screen.dart';
 import 'settings_screen.dart';
 
-/// App frame after sign-in: 4 tabs, floating pill navigation, "No connection" bar.
+/// App frame after sign-in: 5 tabs, floating pill navigation, "No connection" bar.
 /// Starts automation (M4) and alerts (M5) for this user.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.user});
@@ -79,25 +79,21 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      GardensScreen(user: widget.user, unread: _unread, onOpenAlerts: () => setState(() => _tab = 2)),
+      GardensScreen(user: widget.user, unread: _unread, onOpenAlerts: () => setState(() => _tab = 3)),
       ChatListScreen(uid: widget.user.uid),
+      DevicesTab(uid: widget.user.uid),
       AlertsScreen(uid: widget.user.uid),
       SettingsScreen(user: widget.user),
     ];
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(children: [
-          const OfflineBanner(),
-          Expanded(child: IndexedStack(index: _tab, children: pages)),
-        ]),
-      ),
+      extendBody: true,
+      body: IndexedStack(index: _tab, children: pages),
       bottomNavigationBar: _BottomNav(index: _tab, unread: _unread, onTap: (i) => setState(() => _tab = i)),
     );
   }
 }
 
-/// White bottom bar with rounded top corners: icon over label, active item green (Figma).
+/// Dark floating menu; the active icon sits in a light green circle.
 class _BottomNav extends StatelessWidget {
   const _BottomNav({required this.index, required this.unread, required this.onTap});
   final int index;
@@ -105,8 +101,9 @@ class _BottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const _items = [
-    (Icons.home_rounded, 'Home'),
+    (Icons.home_outlined, 'Home'),
     (Icons.chat_bubble_outline_rounded, 'Chats'),
+    (Icons.grid_view_rounded, 'Devices'),
     (Icons.notifications_none_rounded, 'Notifications'),
     (Icons.settings_outlined, 'Settings'),
   ];
@@ -117,7 +114,7 @@ class _BottomNav extends StatelessWidget {
       top: false,
       minimum: const EdgeInsets.only(bottom: 14),
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 40),
+        margin: const EdgeInsets.symmetric(horizontal: 28),
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: const Color(0xFF16200F),
@@ -146,7 +143,7 @@ class _BottomNav extends StatelessWidget {
                             shape: BoxShape.circle,
                           ),
                           child: Badge(
-                            isLabelVisible: i == 2 && unread > 0 && i != index,
+                            isLabelVisible: i == 3 && unread > 0 && i != index,
                             backgroundColor: const Color(0xFFFF8A7A),
                             smallSize: 9,
                             child: Icon(_items[i].$1,

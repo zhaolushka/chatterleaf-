@@ -133,48 +133,13 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final g = _gh;
-    final mood = g == null ? Mood.sleepy : moodOf(g, online: connectivity.online);
     return Scaffold(
-      body: SafeArea(
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
-            child: Row(children: [
-              RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Back', onTap: () => Navigator.of(context).maybePop()),
-              const SizedBox(width: 12),
-              if (g != null)
-                Stack(clipBehavior: Clip.none, children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(color: AppColors.field, shape: BoxShape.circle),
-                    alignment: Alignment.center,
-                    child: PlantAvatar(cropKey: g.cropKey, mood: mood, size: 44, shadow: false),
-                  ),
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      width: 14,
-                      height: 14,
-                      decoration: BoxDecoration(
-                        color: mood == Mood.sleepy ? AppColors.muted : AppColors.green,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.background, width: 3),
-                      ),
-                    ),
-                  ),
-                ]),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(g?.plantName ?? 'Chat with Plant', style: nunito(19, FontWeight.w800, spacing: -0.3)),
-                  Text(_typing ? 'typing…' : moodLabel(mood),
-                      style: nunito(12, FontWeight.w800, color: needsHelp(mood) ? AppColors.forMood(mood) : AppColors.green)),
-                ]),
-              ),
-            ]),
+      body: Column(children: [
+          TamyrHeader(
+            back: true,
+            eyebrow: g == null ? null : '${_typing ? 'typing…' : (connectivity.online ? 'Online' : 'Offline')} · ${g.name}',
+            title: g?.plantName ?? 'Chat',
+            image: g == null ? null : plantPhotoAsset(g.cropKey),
           ),
           const OfflineBanner(),
           Expanded(
@@ -182,14 +147,14 @@ class _ChatScreenState extends State<ChatScreen> {
                 ? const Loading()
                 : ListView.builder(
                     controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                     itemCount: _messages.length + (_typing ? 1 : 0),
                     itemBuilder: (context, i) {
                       if (i == _messages.length) {
                         return Align(
                           alignment: Alignment.centerLeft,
                           child: Padding(
-                            padding: const EdgeInsets.only(left: 40, bottom: 10),
+                            padding: const EdgeInsets.only(bottom: 10),
                             child: SoftCard(
                               radius: 22,
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -198,47 +163,17 @@ class _ChatScreenState extends State<ChatScreen> {
                           ),
                         );
                       }
-                      return _MessageView(entry: _messages[i], cropKey: g.cropKey, onAction: _doAction);
+                      return _MessageView(entry: _messages[i], onAction: _doAction);
                     },
                   ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 4, 20, 0),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text('Quick Questions:', style: nunito(13, FontWeight.w700, color: AppColors.muted)),
-            ),
-          ),
-          SizedBox(
-            height: 50,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-              children: [
-                for (final q in PlantTalk.quickQuestions)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Material(
-                      color: AppColors.field,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19), side: const BorderSide(color: AppColors.border)),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(19),
-                        onTap: () => _send(q),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          child: Text(q, style: nunito(13, FontWeight.w600, color: AppColors.black)),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
+          PillRow(children: [for (final q in PlantTalk.quickQuestions) ChoicePill(label: q, onTap: () => _send(q))]),
+          SafeArea(
+            top: false,
+            minimum: const EdgeInsets.fromLTRB(16, 10, 16, 16),
             child: SoftCard(
               radius: 32,
-              padding: const EdgeInsets.fromLTRB(8, 6, 6, 6),
+              padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
               child: Row(children: [
                 Expanded(
                   child: TextField(
@@ -247,7 +182,11 @@ class _ChatScreenState extends State<ChatScreen> {
                     onSubmitted: _send,
                     style: nunito(15, FontWeight.w700),
                     decoration: InputDecoration(
-                      hintText: 'Type a message...',
+                      hintText: 'Write to ${g?.plantName ?? 'the plant'}…',
+                      hintStyle: nunito(15, FontWeight.w400, color: AppColors.muted),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                       fillColor: Colors.white,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     ),
@@ -261,7 +200,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: () => _send(_input.text),
-                      child: const SizedBox(width: 50, height: 50, child: Icon(Icons.send_rounded, color: Colors.white, size: 20)),
+                      child: const SizedBox(width: 46, height: 46, child: Icon(Icons.chevron_right_rounded, color: Colors.white, size: 26)),
                     ),
                   ),
                 ),
@@ -269,15 +208,13 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
         ]),
-      ),
     );
   }
 }
 
 class _MessageView extends StatelessWidget {
-  const _MessageView({required this.entry, required this.cropKey, required this.onAction});
+  const _MessageView({required this.entry, required this.onAction});
   final _Entry entry;
-  final String cropKey;
   final void Function(_Entry, PlantAction) onAction;
 
   @override
@@ -290,18 +227,18 @@ class _MessageView extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.only(bottom: 10),
           constraints: BoxConstraints(maxWidth: maxW),
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 9),
           decoration: const BoxDecoration(
             color: AppColors.primary,
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(22),
-              topRight: Radius.circular(22),
-              bottomLeft: Radius.circular(22),
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(20),
+              bottomLeft: Radius.circular(20),
               bottomRight: Radius.circular(6),
             ),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(entry.text, style: nunito(15, FontWeight.w700, color: Colors.white, height: 1.4)),
+            Text(entry.text, style: nunito(15, FontWeight.w400, color: Colors.white, height: 1.4)),
             Text('$time ✓✓', style: nunito(10, FontWeight.w700, color: const Color(0xFFDCEFD6))),
           ]),
         ),
@@ -310,54 +247,39 @@ class _MessageView extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Container(
-            width: 32,
-            height: 32,
-            padding: const EdgeInsets.all(2),
-            decoration: const BoxDecoration(color: AppColors.field, shape: BoxShape.circle),
-            alignment: Alignment.center,
-            child: PlantAvatar(cropKey: cropKey, mood: entry.mood, size: 28, shadow: false),
-          ),
-          const SizedBox(width: 8),
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxW),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 9),
               decoration: const BoxDecoration(
-                color: Color(0xFFE6F1E2),
+                color: Colors.white,
                 borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(22),
-                  topRight: Radius.circular(22),
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
                   bottomLeft: Radius.circular(6),
-                  bottomRight: Radius.circular(22),
+                  bottomRight: Radius.circular(20),
                 ),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(entry.text, style: nunito(15, FontWeight.w700, height: 1.4)),
+                Text(entry.text, style: nunito(15, FontWeight.w400, height: 1.4)),
                 Text(time, style: nunito(10, FontWeight.w800, color: AppColors.muted)),
               ]),
             ),
           ),
-        ]),
         if (entry.actions.isNotEmpty && !entry.actionsUsed)
           Padding(
-            padding: const EdgeInsets.only(left: 40, top: 8),
+            padding: const EdgeInsets.only(top: 8),
             child: Wrap(spacing: 8, runSpacing: 8, children: [
               for (final a in entry.actions)
                 Material(
-                  color: AppColors.primary,
+                  color: AppColors.lime,
                   borderRadius: BorderRadius.circular(22),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(22),
                     onTap: () => onAction(entry, a),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text(a.label, style: nunito(14, FontWeight.w700, color: Colors.white)),
-                        const SizedBox(width: 10),
-                        const CircleAvatar(radius: 15, backgroundColor: Colors.white, child: Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.primary)),
-                      ]),
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                      child: Text(a.label, style: nunito(14, FontWeight.w700)),
                     ),
                   ),
                 ),

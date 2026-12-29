@@ -109,9 +109,8 @@ class _PlantAvatarState extends State<PlantAvatar> with SingleTickerProviderStat
 
 /// Photo of the plant from the Figma mockups, by crop.
 String plantPhotoAsset(String cropKey) => switch (cropKey) {
-      'tomato' => 'assets/plants/anthurium.png',
-      'cucumber' => 'assets/plants/monstera.png',
-      'strawberry' => 'assets/plants/ficus.png',
+      'calathea' || 'cucumber' => 'assets/plants/calathea.png',
+      'basil' || 'greens' => 'assets/plants/basil.png',
       _ => 'assets/plants/monstera.png',
     };
 

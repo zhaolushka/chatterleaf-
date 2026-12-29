@@ -31,30 +31,28 @@ class _ChatListScreenState extends State<ChatListScreen> {
           if (!snap.hasData) return const Loading();
           final online = connectivity.online;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+            padding: EdgeInsets.only(bottom: navSpace(context)),
             children: [
-              Text('Chats', style: nunito(28, FontWeight.w800, spacing: -0.5)),
-              const SizedBox(height: 4),
-              Text('Ask how they feel, if they are thirsty and why they need light.',
-                  style: nunito(14, FontWeight.w700, color: AppColors.muted)),
+              const TamyrHeader(eyebrow: 'Ask how they feel', title: 'Chats'),
+              const OfflineBanner(),
               const SizedBox(height: 16),
               for (final g in snap.data!) ...[
-                Material(
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Material(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  elevation: 2,
-                  shadowColor: const Color(0x331E2A1E),
+                  borderRadius: BorderRadius.circular(24),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(20),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChatScreen(greenhouseId: g.id))),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+                      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
                       child: Row(children: [
                         Container(
                           width: 64,
                           height: 64,
                           padding: const EdgeInsets.all(5),
-                          decoration: const BoxDecoration(color: AppColors.field, shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: AppColors.tone(moodOf(g, online: online)).$1, shape: BoxShape.circle),
                           alignment: Alignment.center,
                           child: PlantAvatar(cropKey: g.cropKey, mood: moodOf(g, online: online), size: 54, shadow: false),
                         ),
@@ -63,7 +61,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(g.plantName, style: nunito(16, FontWeight.w800)),
                             Text(PlantTalk(greenhouse: g, online: online).statusLine(),
-                                maxLines: 2, overflow: TextOverflow.ellipsis, style: nunito(13, FontWeight.w700, color: AppColors.muted)),
+                                maxLines: 2, overflow: TextOverflow.ellipsis, style: nunito(13, FontWeight.w400, color: AppColors.muted)),
                           ]),
                         ),
                         const SizedBox(width: 8),
@@ -71,8 +69,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
                       ]),
                     ),
                   ),
+                  ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
               ],
             ],
           );

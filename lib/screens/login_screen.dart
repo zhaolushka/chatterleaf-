@@ -159,74 +159,17 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-/// Green house outline with a sprout inside — the logo from the Figma login screen.
+/// Tamyr logo: a sprout shaped like the letter T.
 class _Logo extends StatelessWidget {
   const _Logo();
 
   @override
   Widget build(BuildContext context) => Center(
-        child: SizedBox(
-          width: 104,
-          height: 96,
-          child: CustomPaint(
-            painter: _HousePainter(),
-            child: const Padding(
-              padding: EdgeInsets.only(top: 30),
-              child: Center(child: Icon(Icons.eco_rounded, size: 50, color: Colors.white)),
-            ),
-          ),
-        ),
-      );
-}
-
-class _HousePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height, sw = w * 0.07;
-    final p = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = sw
-      ..strokeJoin = StrokeJoin.round
-      ..strokeCap = StrokeCap.round;
-    final path = Path()
-      ..moveTo(sw, h * 0.42)
-      ..lineTo(w / 2, sw)
-      ..lineTo(w - sw, h * 0.42)
-      ..lineTo(w - sw, h - sw)
-      ..lineTo(sw, h - sw)
-      ..close();
-    canvas.drawPath(path, p);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Big pale leaf used as a background decoration.
-class _Leaf extends StatelessWidget {
-  const _Leaf({required this.size, required this.angle});
-  final double size;
-  final double angle;
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: Transform.rotate(
-          angle: angle,
-          child: Container(
-            width: size,
-            height: size * 0.6,
-            decoration: BoxDecoration(
-              color: const Color(0xFFD5E8CF).withValues(alpha: 0.7),
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(size),
-                bottomRight: Radius.circular(size),
-                topRight: Radius.circular(size * 0.08),
-                bottomLeft: Radius.circular(size * 0.08),
-              ),
-            ),
-          ),
-        ),
+        child: Column(children: [
+          Image.asset('assets/images/logo.png', height: 56, color: Colors.white),
+          const SizedBox(height: 8),
+          Text('Tamyr', style: nunito(18, FontWeight.w700, color: Colors.white)),
+        ]),
       );
 }
 

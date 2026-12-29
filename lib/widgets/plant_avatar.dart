@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/mood.dart';
-import '../theme/app_theme.dart';
 
 /// Kawaii sticker character: tomato (Tomi), cucumber (Cuke), strawberry (Berry), dill (Dilly).
 /// White sticker outline + soft shadow. The face changes with the mood:

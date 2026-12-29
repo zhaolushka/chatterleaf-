@@ -1,4 +1,4 @@
-# Checks the code and builds a web preview without publishing anything.
+# Checks the code and builds a web preview and takes screenshots; it does not publish the APK.
 name: Check
 
 on:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   check:
@@ -23,11 +23,16 @@ jobs:
       - run: flutter test
         if: always()
       - run: flutter build web --release --no-web-resources-cdn
-      - uses: actions/upload-artifact@v4
-        with:
-          name: web-preview
-          path: build/web
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lock
-          path: pubspec.lock
+      # Screenshots of the real app go to the branch new-design-shots.
+      - run: |
+          pip install -q playwright && playwright install --with-deps chromium
+          (python -m http.server 8123 -d build/web > /dev/null 2>&1 &)
+          sleep 3
+          python tool/screenshots.py 390
+          python tool/screenshots.py 360
+          cp pubspec.lock shots/
+      - if: always()
+        run: |
+          cd shots && git init -q -b new-design-shots && git add -A
+          git -c user.name=check -c user.email=noreply@github.com commit -qm "Screenshots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" new-design-shots

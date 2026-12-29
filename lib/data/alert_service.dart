@@ -27,13 +27,22 @@ class AlertService {
     final now = DateTime.now();
     for (final b in beds) {
       if (isStale(b.current)) continue;
-      for (final p in findProblems(b.current, b.settings)) {
-        if (p.param == 'light' || p.param == 'airHumidity') continue; // only the important ones
+      final problems = findProblems(b.current, b.settings);
+      // Back to normal: the next time it happens is a new problem, alert at once.
+      for (final param in const ['airTemp', 'airHumidity', 'soilMoisture', 'light']) {
+        if (!problems.any((p) => p.param == param)) _lastSent.remove('${b.id}/$param');
+      }
+      for (final p in problems) {
         final key = '${b.id}/${p.param}';
         final last = _lastSent[key];
         if (last != null && now.difference(last) < repeatAfter) continue;
         _lastSent[key] = now;
-        final value = p.param == 'airTemp' ? b.current.airTemp : b.current.soilMoisture;
+        final value = switch (p.param) {
+          'airTemp' => b.current.airTemp,
+          'airHumidity' => b.current.airHumidity,
+          'light' => b.current.light,
+          _ => b.current.soilMoisture,
+        };
         greenhouseRepository.addAlert(
           uid: uid,
           greenhouse: b,

@@ -17,6 +17,7 @@ class AutomationService {
   StreamSubscription<List<Greenhouse>>? _bedsSub;
   final Map<String, StreamSubscription<List<Device>>> _deviceSubs = {};
   final Map<String, Map<String, Device>> _devices = {};
+  final Map<String, Greenhouse> _beds = {};
   final Map<String, Timer> _wateringTimers = {};
   final Set<String> _pending = {}; // "bedId/deviceId" commands in flight
 
@@ -36,9 +37,16 @@ class AutomationService {
 
   void _onBeds(List<Greenhouse> beds) {
     for (final b in beds) {
+      _beds[b.id] = b;
       _deviceSubs.putIfAbsent(
         b.id,
-        () => greenhouseRepository.watchDevices(b.id).listen((list) => _devices[b.id] = {for (final d in list) d.id: d}),
+        () => greenhouseRepository.watchDevices(b.id).listen((list) {
+          final first = _devices[b.id] == null;
+          _devices[b.id] = {for (final d in list) d.id: d};
+          // Readings may have come before the devices: check the rules once more.
+          final bed = _beds[b.id];
+          if (first && bed != null && bed.isAuto && !isStale(bed.current)) _apply(bed);
+        }),
       );
       if (b.isAuto && !isStale(b.current)) _apply(b);
     }

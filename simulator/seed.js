@@ -1,6 +1,6 @@
 // Заполняет базу тестовыми данными (неделя 3):
 //  - 2 тестовых аккаунта (учитель школы №12 и вторая школа для проверки M1);
-//  - 4 грядки-персонажа школы №12 и 1 грядка второй школы;
+//  - 3 грядки-персонажа школы №12 и 1 грядка второй школы;
 //  - текущие показания, 4 устройства, настройки;
 //  - историю за 7 дней (каждые 30 минут) со значениями ВНЕ нормы;
 //  - журнал включений и несколько оповещений.
@@ -33,8 +33,8 @@ const SCHOOL_BEDS = [
   {
     id: 'school12-bed1',
     name: 'Bed 1',
-    plantName: 'Tomi',
-    cropKey: 'tomato',
+    plantName: 'Monstera',
+    cropKey: 'monstera',
     personality: 'cheerful',
     mode: 'manual',
     profile: { baseTemp: 22, tempAmp: 5, baseHumidity: 62 },
@@ -46,8 +46,8 @@ const SCHOOL_BEDS = [
   {
     id: 'school12-bed2',
     name: 'Bed 2',
-    plantName: 'Cuke',
-    cropKey: 'cucumber',
+    plantName: 'Calathea',
+    cropKey: 'calathea',
     personality: 'grumpy',
     mode: 'manual',
     profile: { baseTemp: 25, tempAmp: 4, baseHumidity: 80 },
@@ -63,24 +63,14 @@ const SCHOOL_BEDS = [
   {
     id: 'school12-bed3',
     name: 'Bed 3',
-    plantName: 'Berry',
-    cropKey: 'strawberry',
+    plantName: 'Basil',
+    cropKey: 'basil',
     personality: 'gentle',
     mode: 'manual',
     profile: { baseTemp: 20, tempAmp: 4, baseHumidity: 70 },
     settings: { tempMin: 12, tempMax: 27, humidityMin: 60, humidityMax: 80, soilMin: 30 },
     // 2 дня назад ночью отключили отопление: 7–9 °C.
     scenario: (d, r) => (inWindow(d, coldFrom, coldTo) ? { ...r, airTemp: round1(7 + Math.random() * 2) } : r),
-  },
-  {
-    id: 'school12-bed4',
-    name: 'Bed 4',
-    plantName: 'Dilly',
-    cropKey: 'greens',
-    personality: 'joker',
-    mode: 'auto',
-    profile: { baseTemp: 18, tempAmp: 4, baseHumidity: 68 },
-    settings: { tempMin: 10, tempMax: 25, humidityMin: 55, humidityMax: 85, soilMin: 35 },
   },
 ];
 
@@ -89,8 +79,8 @@ const OTHER_BEDS = [
   {
     id: 'school5-bed1',
     name: 'Bed 1',
-    plantName: 'Sprout',
-    cropKey: 'greens',
+    plantName: 'Basil',
+    cropKey: 'basil',
     personality: 'cheerful',
     mode: 'manual',
     place: 'School No. 5, Aralsk',
@@ -189,9 +179,9 @@ async function seedAlerts(ownerId) {
   old.docs.forEach((d) => batch.delete(d.ref));
   // Оповещения — голосом растений.
   const alerts = [
-    { greenhouseId: 'school12-bed1', plantName: 'Tomi', cropKey: 'tomato', param: 'airTemp', value: 45.2, message: 'I was overheating — 45.2 °C! Open the window next time!', ts: atLocal(1, 14.6), read: true },
-    { greenhouseId: 'school12-bed3', plantName: 'Berry', cropKey: 'strawberry', param: 'airTemp', value: 7.8, message: 'I’m cold, 7.8 °C… Please turn on the heater.', ts: atLocal(2, 3.5), read: true },
-    { greenhouseId: 'school12-bed2', plantName: 'Cuke', cropKey: 'cucumber', param: 'soilMoisture', value: 15, message: 'Ugh, drought again — soil at 15 %!', ts: atLocal(3, 6), read: false },
+    { greenhouseId: 'school12-bed1', plantName: 'Monstera', cropKey: 'monstera', param: 'airTemp', value: 45.2, message: 'I was overheating — 45.2 °C! Open the window next time!', ts: atLocal(1, 14.6), read: true },
+    { greenhouseId: 'school12-bed3', plantName: 'Basil', cropKey: 'basil', param: 'airTemp', value: 7.8, message: 'I’m cold, 7.8 °C… Please turn on the heater.', ts: atLocal(2, 3.5), read: true },
+    { greenhouseId: 'school12-bed2', plantName: 'Calathea', cropKey: 'calathea', param: 'soilMoisture', value: 15, message: 'Ugh, drought again — soil at 15 %!', ts: atLocal(3, 6), read: false },
   ];
   for (const a of alerts) {
     batch.set(db.collection('alerts').doc(), { ...a, ownerId, ts: Timestamp.fromDate(a.ts) });
@@ -215,6 +205,9 @@ async function main() {
   const otherUid = await getOrCreateUser(otherEmail, password, 'School No. 5');
   await db.collection('users').doc(teacherUid).set({ name: 'Aigul Nurlanovna', role: 'teacher' });
   await db.collection('users').doc(otherUid).set({ name: 'School No. 5', role: 'teacher' });
+
+  // Грядка Dilly из первой версии больше не нужна.
+  await db.recursiveDelete(db.collection('greenhouses').doc('school12-bed4'));
 
   console.log(`Грядки ${teacherEmail}:`);
   for (const [i, g] of SCHOOL_BEDS.entries()) await seedGreenhouse(g, teacherUid, i);

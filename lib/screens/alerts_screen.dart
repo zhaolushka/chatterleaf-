@@ -20,7 +20,8 @@ class AlertsScreen extends StatefulWidget {
 class _AlertsScreenState extends State<AlertsScreen> {
   late final Stream<List<AlertItem>> _stream = greenhouseRepository.watchAlerts(widget.uid);
 
-  Mood _moodFor(AlertItem a) => a.param == 'soilMoisture' ? Mood.thirsty : (a.value < 15 ? Mood.cold : Mood.hot);
+  /// Only the colour of the card: yellow for water, air and light, blue and red for temperature.
+  Mood _moodFor(AlertItem a) => a.param != 'airTemp' ? Mood.thirsty : (a.value < 15 ? Mood.cold : Mood.hot);
 
   void _open(AlertItem a) {
     if (!a.read) greenhouseRepository.markAlertRead(a.id);
@@ -80,6 +81,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
     final mood = _moodFor(a);
     final (bg, fg, _) = AppColors.tone(mood);
     final title = switch (mood) {
+      _ when a.param == 'airHumidity' => '${a.plantName}: air humidity',
+      _ when a.param == 'light' => '${a.plantName} needs light',
       Mood.thirsty => '${a.plantName}: soil is dry',
       Mood.cold => '${a.plantName} is too cold',
       _ => '${a.plantName} is too hot',
@@ -88,6 +91,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: ToneCard(
         icon: switch (mood) {
+          _ when a.param == 'airHumidity' => Icons.waves_rounded,
+          _ when a.param == 'light' => Icons.wb_sunny_outlined,
           Mood.thirsty => Icons.water_drop_outlined,
           Mood.cold => Icons.ac_unit_rounded,
           _ => Icons.thermostat_rounded,

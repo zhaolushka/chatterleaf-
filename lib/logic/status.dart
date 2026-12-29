@@ -12,9 +12,10 @@ class Problem {
   const Problem(this.param, this.text, this.level);
 }
 
-/// The simulator writes data every 30 s (demo: 5 s). No new data for 2 minutes
-/// means "no connection to the greenhouse" (M8: simulator stopped).
-const kStaleAfter = Duration(minutes: 2);
+/// Demo mode: the built-in simulator writes every 5 s, so 2 silent minutes mean
+/// "no connection". Firebase mode: values are changed by hand in the console and
+/// may stay the same for days, so only a lost internet connection counts (M8).
+const kStaleAfter = bool.fromEnvironment('USE_FIREBASE') ? Duration(days: 30) : Duration(minutes: 2);
 
 bool isStale(Readings r, {DateTime? now}) {
   final t = r.updatedAt;

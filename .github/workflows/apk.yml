@@ -47,11 +47,25 @@ jobs:
           JSON
           fi
       - run: flutter build apk --release
+      # The APK for the defense: real Firebase. It needs the repository secret
+      # GOOGLE_SERVICES_JSON (the text of android/app/google-services.json).
+      - name: Build the Firebase APK
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk app-release.apk
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            flutter build apk --release --dart-define=USE_FIREBASE=true
+            cp build/app/outputs/flutter-apk/app-release.apk tamyr-firebase.apk
+          else
+            echo "No GOOGLE_SERVICES_JSON secret: only the demo APK is built."
+          fi
       - name: Keep the APK as a build artifact
         uses: actions/upload-artifact@v4
         with:
           name: tamyr-apk-${{ github.ref_name }}
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: app-release.apk
       - name: Publish the APK as a release download
         uses: softprops/action-gh-release@v2
         with:
@@ -61,4 +75,6 @@ jobs:
             Latest Android build of Tamyr from branch `${{ github.ref_name }}`, commit ${{ github.sha }}.
             Demo mode: log in with aigul@tamyr.app / password123.
           prerelease: true
-          files: build/app/outputs/flutter-apk/app-release.apk
+          files: |
+            app-release.apk
+            tamyr-firebase.apk

@@ -63,6 +63,26 @@ class FirestoreGreenhouseRepository implements GreenhouseRepository {
   final ConnectivityService _connectivity;
   final FirebaseFirestore _db;
 
+  /// Last seen readings of each bed and when they changed in front of us.
+  final Map<String, (String, DateTime?)> _seen = {};
+
+  /// A value edited by hand in the Firebase console does not touch `updatedAt`,
+  /// so the app notes the moment itself: "updated just now" is then true.
+  Greenhouse _bed(String id, Map<String, dynamic>? data) {
+    final g = Greenhouse.fromMap(id, _plain(data));
+    final r = g.current;
+    final values = '${r.airTemp}/${r.airHumidity}/${r.soilMoisture}/${r.light}';
+    final before = _seen[id];
+    if (before == null) {
+      _seen[id] = (values, null);
+    } else if (before.$1 != values) {
+      _seen[id] = (values, DateTime.now());
+    }
+    final noticed = _seen[id]!.$2;
+    if (noticed == null || (r.updatedAt?.isAfter(noticed) ?? false)) return g;
+    return g.copyWith(current: r.copyWith(updatedAt: noticed));
+  }
+
   CollectionReference<Map<String, dynamic>> get _greenhouses => _db.collection('greenhouses');
   CollectionReference<Map<String, dynamic>> get _alerts => _db.collection('alerts');
 
@@ -72,7 +92,7 @@ class FirestoreGreenhouseRepository implements GreenhouseRepository {
     return _greenhouses.where('ownerId', isEqualTo: uid).snapshots(includeMetadataChanges: true).map((snap) {
       // Data from the local cache means we lost the connection (M8).
       _connectivity.reportOnline(!snap.metadata.isFromCache);
-      final list = snap.docs.map((d) => Greenhouse.fromMap(d.id, _plain(d.data()))).toList();
+      final list = snap.docs.map((d) => _bed(d.id, d.data())).toList();
       list.sort((a, b) => a.name.compareTo(b.name));
       return list;
     });
@@ -82,7 +102,7 @@ class FirestoreGreenhouseRepository implements GreenhouseRepository {
   Stream<Greenhouse?> watchGreenhouse(String id) => _greenhouses
       .doc(id)
       .snapshots()
-      .map((d) => d.exists ? Greenhouse.fromMap(d.id, _plain(d.data())) : null);
+      .map((d) => d.exists ? _bed(d.id, d.data()) : null);
 
   @override
   Stream<List<Device>> watchDevices(String greenhouseId) =>

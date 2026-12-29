@@ -12,10 +12,9 @@ Flutter app · demo backend (no keys) or Firebase (Auth + Cloud Firestore) · No
 
 | Character | Crop | Personality |
 |---|---|---|
-| Tomi | tomatoes | cheerful optimist |
-| Cuke | cucumbers | kind grump |
-| Berry | strawberries | gentle and polite |
-| Dilly | herbs | joker |
+| Monstera | monstera | cheerful optimist |
+| Calathea | calathea | kind grump |
+| Basil | basil | gentle and polite |
 
 The character's face follows the sensors: happy, hot (sweat drop), thirsty (sad brows), cold (blue, chattering), asleep (no data).
 In the chat you can ask “How are you?”, “Thirsty?”, “Why do you need light?”. The plant answers with real numbers and, when it feels bad, shows a button: **Water me**, **Open window**.
@@ -50,7 +49,7 @@ Demo accounts (demo mode only):
 
 | Email | Password | What you see |
 |---|---|---|
-| `aigul@tamyr.app` | `password123` | School No. 12 — Tomi, Cuke, Berry, Dilly |
+| `aigul@tamyr.app` | `password123` | School No. 12 — Monstera, Calathea, Basil |
 | `school5@tamyr.app` | `password123` | School No. 5 — one bed (shows M1 isolation) |
 
 ### Firebase mode
@@ -93,10 +92,10 @@ Sign in with `aigul@tamyr.app` or `school5@tamyr.app` and the password from your
 
 1. **M1 Login** — sign in as `aigul@…`; try a wrong password → clear error. Sign out (Settings) and sign in as `school5@…` → only its own bed.
 2. **M2 Dashboard** — *Our beds*: 4 characters with mood, temperature and soil bar; black card “2 friends need help”. Values update every 5 s by themselves.
-3. **M3 Control** — open Tomi → **Devices** → switch the window: the plant reacts, temperature starts to drop, the log records who did it.
-4. **M4 Modes** — tap **Manual mode / Auto mode** on the bed card or the *Auto mode* switch in Devices. Settings → Demo tools → **Dry soil** on Cuke → in Auto, watering turns on by itself.
-5. **M5 Alerts** — Settings → Demo tools → **Heat wave** on Tomi (45 °C) → an in-app banner in Tomi’s voice appears; the Alerts tab lists it; tapping opens the bed.
-6. **M6 History** — bed → **Mood diary**: Day / Week / Month, charts of soil water and temperature from stored history; the month calendar shows a face for every day (Friday’s drought is visible on Cuke).
+3. **M3 Control** — open Monstera → **Devices** → switch the window: the plant reacts, temperature starts to drop, the log records who did it.
+4. **M4 Modes** — tap **Manual mode / Auto mode** on the bed card or the *Auto mode* switch in Devices. Settings → Demo tools → **Dry soil** on Calathea → in Auto, watering turns on by itself.
+5. **M5 Alerts** — Settings → Demo tools → **Heat wave** on Monstera (45 °C) → an in-app banner in Monstera’s voice appears; the Alerts tab lists it; tapping opens the bed.
+6. **M6 History** — bed → **Mood diary**: Day / Week / Month, charts of soil water and temperature from stored history; the month calendar shows a face for every day (Friday’s drought is visible on Calathea).
 7. **M7 Settings** — bed → ⚙: crop profiles, thresholds, light schedule, °C/°F. `-50` or min ≥ max is rejected. New thresholds are used by automation immediately.
 8. **M8 No internet** — Settings → Demo tools → **Simulate no internet**: red bar, plants fall asleep after 2 minutes without data, commands are queued; switch back → everything recovers. In Firebase mode the same happens when the phone goes offline or the simulator is stopped.
 
@@ -171,12 +170,12 @@ The control screen has four devices: watering, window ventilation, lighting, and
 
 ## Talking Plant
 
-The Talking Plant feature allows users to communicate with their plants. The plant Tomi answers questions using sensor data.
+The Talking Plant feature allows users to communicate with their plants. The plant Monstera answers questions using sensor data.
 
 Example:
 
 User: How are you?
 
-Tomi: It's 24 °C here — just right! But my soil is dry: 24%.
+Monstera: It's 24 °C here — just right! But my soil is dry: 24%.
 
 If the plant needs water, a Water button appears.

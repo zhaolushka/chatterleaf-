@@ -64,6 +64,7 @@ class _HomeShellState extends State<HomeShell> {
       ..showSnackBar(SnackBar(
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         duration: const Duration(seconds: 6),
+        persist: false, // a snack bar with a button would stay forever otherwise
         content: Text('${a.plantName}: ${a.message}'),
         action: SnackBarAction(
           label: 'Help',
@@ -142,6 +143,7 @@ class _BottomNav extends StatelessWidget {
                             color: i == index ? const Color(0xFF9BD15A) : Colors.transparent,
                             shape: BoxShape.circle,
                           ),
+                          alignment: Alignment.center,
                           child: Badge(
                             isLabelVisible: i == 3 && unread > 0 && i != index,
                             backgroundColor: const Color(0xFFFF8A7A),

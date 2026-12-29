@@ -92,14 +92,14 @@ class RoundIconButton extends StatelessWidget {
         child: Material(
           color: Colors.white,
           shape: const CircleBorder(),
-          elevation: 0,
+          elevation: 2,
+          shadowColor: const Color(0x331E2A16),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onTap,
-            child: Container(
+            child: SizedBox(
               width: size,
               height: size,
-              decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: AppColors.softShadow),
               child: Stack(
                 alignment: Alignment.center,
                 children: [

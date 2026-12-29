@@ -12,7 +12,7 @@ H = 844
 os.makedirs('shots', exist_ok=True)
 
 with sync_playwright() as p:
-    pg = p.chromium.launch().new_page(viewport={'width': W, 'height': H})
+    pg = p.chromium.launch().new_page(timezone_id='Asia/Qyzylorda', viewport={'width': W, 'height': H})
     pg.on('console', lambda m: print(m.type, m.text[:400]) if m.type == 'error' else None)
     pg.goto('http://localhost:8123/')
     pg.wait_for_timeout(8000)
@@ -37,7 +37,7 @@ with sync_playwright() as p:
     pg.keyboard.press('Tab')
     pg.keyboard.type('password123')
     pg.keyboard.press('Enter')
-    pg.wait_for_timeout(2500)
+    pg.wait_for_timeout(9000)  # let the first alert banner disappear
     shot('02-home')
     nav(1); shot('03-chats')
     tap(W / 2, 220); shot('04-chat'); back()
@@ -46,4 +46,5 @@ with sync_playwright() as p:
     nav(4); shot('07-settings')
     pg.mouse.move(W / 2, 400); pg.mouse.wheel(0, 900); shot('08-settings-end')
     nav(0); tap(W / 2, 560); shot('09-plant')
-    tap(W - 50, 602); shot('10-history')
+    tap(W - 50, 574); shot('10-history'); back()
+    tap(W / 2, 634); shot('11-after-action')
